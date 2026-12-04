@@ -41,7 +41,7 @@ button:disabled {
 
 button:focus-visible,
 input:focus-visible {
-  outline: 3px solid white;
+  outline: 3px solid #fff;
   outline-offset: 2px;
 }
 
@@ -50,10 +50,10 @@ input:focus-visible {
 }
 
 /*
- * JavaScriptで画面サイズに応じて倍率を調整します。
- * 最小倍率でも収まらない場合はスクロールできます。
+ * JavaScriptで画面に合わせて拡大・縮小します。
  */
 main {
+  width: 1000px;
   margin: 0 auto;
   padding: 8px;
 }
@@ -108,7 +108,7 @@ h2 {
 
 .dimension {
   margin-left: 6px;
-  color: white;
+  color: #fff;
   font-size: 13px;
 }
 
@@ -175,11 +175,8 @@ h2 {
   outline: 4px solid #8ff0b8;
 }
 
-/*
- * 手番ではない人の手札は操作不可ですが、
- * 紙で隠せるよう通常の濃さで表示します。
- */
-.card.inactive-hand:disabled {
+/* 操作不可でも、手札や終了後の盤面は通常の濃さで表示 */
+.card:disabled {
   opacity: 1;
 }
 
@@ -318,6 +315,45 @@ h2 {
   white-space: pre-wrap;
 }
 
+/* コイントス */
+#coinOverlay {
+  z-index: 150;
+}
+
+.coin-area {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  perspective: 700px;
+}
+
+.coin {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border: 6px solid #bd913b;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #fff0ad, #dcae43 65%, #a36d1f);
+  box-shadow:
+    inset 0 0 0 4px #f9dc80,
+    0 8px 18px #0008;
+  color: #5b3d09;
+  font-size: 34px;
+  font-weight: bold;
+  backface-visibility: visible;
+}
+
+.coin-result {
+  min-height: 3em;
+  color: #ffe3a0;
+  font-size: 20px;
+  font-weight: bold;
+  white-space: pre-wrap;
+}
+
+/* カードを出すエフェクト */
 .flying-card {
   position: fixed !important;
   z-index: 200;
@@ -349,12 +385,10 @@ window.MathJax = {
 <main id="game">
   <h1>∇ ナブラ演算子ゲーム</h1>
 
-  <!-- プレイヤー２：画面上側 -->
+  <!-- プレイヤー２ -->
   <section id="handPanel2" class="panel rotated" hidden>
     <h2>プレイヤー２の手札</h2>
-
     <p id="handStatus2" class="hand-status"></p>
-
     <div id="hand2" class="cards hand-cards"></div>
 
     <div id="handOptions2" class="hand-options">
@@ -371,11 +405,9 @@ window.MathJax = {
     </div>
   </section>
 
-  <section id="field2"
-           class="field player-two">
-  </section>
+  <section id="field2" class="field player-two"></section>
 
-  <!-- 中央の説明とボタン -->
+  <!-- 中央 -->
   <section class="panel center-panel">
     <div id="notice"
          class="notice"
@@ -414,12 +446,10 @@ window.MathJax = {
 
   <section id="field1" class="field"></section>
 
-  <!-- プレイヤー１：画面下側 -->
+  <!-- プレイヤー１ -->
   <section id="handPanel1" class="panel" hidden>
     <h2>プレイヤー１の手札</h2>
-
     <p id="handStatus1" class="hand-status"></p>
-
     <div id="hand1" class="cards hand-cards"></div>
 
     <div id="handOptions1" class="hand-options">
@@ -443,12 +473,16 @@ window.MathJax = {
      role="dialog"
      aria-modal="true"
      aria-labelledby="startTitle">
-
   <div class="dialog">
     <h2 id="startTitle">∇ ナブラ演算子ゲーム</h2>
 
     <p>
       １台の端末を挟み、向かい合って遊びます。
+    </p>
+
+    <p>
+      コイントスで先攻を決めます。<br>
+      表：プレイヤー１ ／ 裏：プレイヤー２
     </p>
 
     <p>
@@ -467,7 +501,7 @@ window.MathJax = {
               class="control"
               type="button"
               disabled>
-        ゲームを始める
+        コイントスして始める
       </button>
 
       <button id="startRulesButton"
@@ -479,6 +513,31 @@ window.MathJax = {
   </div>
 </div>
 
+<!-- コイントス画面 -->
+<div id="coinOverlay"
+     class="overlay"
+     hidden
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="coinTitle">
+  <div class="dialog">
+    <h2 id="coinTitle">先攻を決めます</h2>
+
+    <p>表：プレイヤー１ ／ 裏：プレイヤー２</p>
+
+    <div class="coin-area">
+      <div id="coin" class="coin" aria-hidden="true">？</div>
+    </div>
+
+    <p id="coinResult"
+       class="coin-result"
+       role="status"
+       aria-live="polite">
+      コイントス！
+    </p>
+  </div>
+</div>
+
 <!-- 遊び方 -->
 <div id="rulesOverlay"
      class="overlay"
@@ -486,19 +545,17 @@ window.MathJax = {
      role="dialog"
      aria-modal="true"
      aria-labelledby="rulesTitle">
-
   <div class="dialog">
     <h2 id="rulesTitle">遊び方</h2>
 
     <ol>
       <li>
-        両者の場は $1$、$x$、$x^2$ の
-        ３基底から始まります。
+        両者の場は 1・x・x² の３基底から始まります。
       </li>
 
       <li>
-        先攻はランダムです。
-        ターンごとに一度操作します。
+        コイントスで先攻を決めます。
+        表ならプレイヤー１、裏ならプレイヤー２が先攻です。
       </li>
 
       <li>
@@ -508,9 +565,8 @@ window.MathJax = {
       </li>
 
       <li>
-        操作が終わると自動的に手番が交代し、
-        両方の場と中央の説明が次のプレイヤー向きに
-        切り替わります。
+        操作後は自動的に手番が交代し、
+        両方の場と中央の説明が次のプレイヤー向きになります。
       </li>
 
       <li>
@@ -538,6 +594,11 @@ window.MathJax = {
         山札が尽きた場合は次元を比較します。
         同じ次元の場合、この版では引き分けです。
       </li>
+
+      <li>
+        終了後に「盤面を見る」を押すと、
+        終了時の場と手札を確認できます。
+      </li>
     </ol>
 
     <p>
@@ -561,7 +622,6 @@ window.MathJax = {
      role="dialog"
      aria-modal="true"
      aria-labelledby="resultTitle">
-
   <div class="dialog">
     <h2 id="resultTitle">ゲーム終了</h2>
 
@@ -681,21 +741,36 @@ def card_data(card_id):
 
 
 def expr_text(value):
+    """
+    履歴では sin(x)、cos(x)、log(x) を
+    sin x、cos x、log x と表示する。
+    """
     result = str(value).replace("**", "^")
 
     return re.sub(
-        r"\b(sin|cos)$x$",
+        r"\b(sin|cos|log)$x$",
         lambda match: match.group(1) + " x",
         result
     )
 
 
 def expr_latex(value):
-    # 表示用に分数をまとめる。
-    return sp.latex(
+    """
+    場では log(x) を log x と表示する。
+    複雑な引数の括弧は残す。
+    """
+    result = sp.latex(
         sp.together(value),
         fold_func_brackets=True
     )
+
+    result = re.sub(
+        r"\\log\s*(?:\{\s*)?\\left$\s*x\s*\\right$(?:\s*\})?",
+        lambda match: r"\log x",
+        result
+    )
+
+    return result
 
 
 def field_text(values):
@@ -713,7 +788,7 @@ def field_text(values):
 def clean_field(values):
     """
     0と、同じ場の別の基底の定数倍と確認できる式を除く。
-    定数倍の組では、先に並んでいる式を残す。
+    定数倍の組では先に並んでいる式を残す。
     """
     result = []
 
@@ -836,19 +911,8 @@ def take_limit(expr, card_id):
                     "x=0が定義域に含まれません。"
                 )
 
-            left = sp.limit(
-                expr,
-                x,
-                0,
-                dir="-"
-            )
-
-            right = sp.limit(
-                expr,
-                x,
-                0,
-                dir="+"
-            )
+            left = sp.limit(expr, x, 0, dir="-")
+            right = sp.limit(expr, x, 0, dir="+")
 
             if (
                 left != right
@@ -866,11 +930,7 @@ def take_limit(expr, card_id):
             else sp.oo
         )
 
-        value = sp.limit(
-            expr,
-            x,
-            point
-        )
+        value = sp.limit(expr, x, point)
 
         if card_id in ("limsup", "liminf"):
             if isinstance(value, sp.AccumBounds):
@@ -891,13 +951,7 @@ def take_limit(expr, card_id):
         )
 
 
-def transform(
-    card_id,
-    before,
-    index,
-    extra_ids,
-    reverse
-):
+def transform(card_id, before, index, extra_ids, reverse):
     category = META[card_id][1]
 
     if category in ("function", "global"):
@@ -921,11 +975,7 @@ def transform(
                 META[card_id][0] + "を基底として追加"
             )
 
-        order = (
-            2
-            if card_id == "triangle"
-            else 1
-        )
+        order = 2 if card_id == "triangle" else 1
 
         after = clean_field([
             sp.diff(value, x, order)
@@ -1010,9 +1060,7 @@ def transform(
                 )
 
             # この版では約分後の式で定義域を判定する。
-            changed = sp.cancel(
-                numerator / divisor
-            )
+            changed = sp.cancel(numerator / divisor)
 
     else:
         if extra_ids:
@@ -1021,10 +1069,7 @@ def transform(
             )
 
         if card_id.startswith("lim"):
-            changed = take_limit(
-                original,
-                card_id
-            )
+            changed = take_limit(original, card_id)
 
             if changed is None:
                 after = clean_field(
@@ -1079,8 +1124,21 @@ def draw(player, amount):
         )
 
 
-def reset_game():
+def reset_game(first_player):
+    """
+    先攻はJavaScriptのコイントス結果から受け取る。
+    Python側で先攻を引き直さない。
+    """
     global game
+
+    if (
+        not isinstance(first_player, int)
+        or isinstance(first_player, bool)
+        or first_player not in (1, 2)
+    ):
+        raise InvalidMove(
+            "先攻を決められませんでした。"
+        )
 
     deck = [
         card_id
@@ -1104,7 +1162,7 @@ def reset_game():
             2: [sp.Integer(1), x, x**2]
         },
 
-        "current": random.choice([1, 2]),
+        "current": first_player,
         "turn": 1,
         "over": False,
         "result": "",
@@ -1116,7 +1174,9 @@ def reset_game():
 
 
 def browser_state():
-    # 両方の手札を常に画面へ渡す。
+    """
+    終了後も両方の手札と場を返す。
+    """
     return {
         "current": game["current"],
         "turn": game["turn"],
@@ -1153,32 +1213,26 @@ def check_end():
 
     if empty1 and empty2:
         game["over"] = True
-
         game["result"] = (
             "両者が0次元になりました。"
             "この版では引き分けです。"
         )
-
         return True
 
     if empty1:
         game["over"] = True
-
         game["result"] = (
             "プレイヤー１が0次元になりました。"
             "プレイヤー２の勝利です！"
         )
-
         return True
 
     if empty2:
         game["over"] = True
-
         game["result"] = (
             "プレイヤー２が0次元になりました。"
             "プレイヤー１の勝利です！"
         )
-
         return True
 
     if not game["deck"]:
@@ -1315,18 +1369,13 @@ def play(request):
     game["fields"][side] = after
 
     for i in sorted(set(used_indices), reverse=True):
-        game["discard"].append(
-            hand.pop(i)
-        )
+        game["discard"].append(hand.pop(i))
 
     draw(player, len(set(used_indices)))
     game["history"].insert(0, entry)
 
     if not check_end():
-        game["current"] = (
-            2 if player == 1 else 1
-        )
-
+        game["current"] = 2 if player == 1 else 1
         game["turn"] += 1
 
 
@@ -1336,7 +1385,7 @@ def handle(raw):
         action = request.get("action")
 
         if action == "reset":
-            reset_game()
+            reset_game(request.get("first_player"))
 
             return json.dumps(
                 {"state": browser_state()},
@@ -1351,9 +1400,7 @@ def handle(raw):
                 ensure_ascii=False
             )
 
-        raise InvalidMove(
-            "不明な操作です。"
-        )
+        raise InvalidMove("不明な操作です。")
 
     except InvalidMove as error:
         return json.dumps(
@@ -1418,11 +1465,12 @@ def handle(raw):
   let mathQueue = Promise.resolve();
 
   /*
-   * 自動調整：
-   * 最小0.4倍、最大1.2倍。
-   * 最小倍率でも収まらない場合はスクロールできます。
+   * 画面の横幅・高さに合わせて縮小します。
+   * 高さが最小倍率でも収まらない場合は
+   * 縦スクロールできます。
    */
-  const MIN_SCALE = 0.4;
+  const DESIGN_WIDTH = 1000;
+  const MIN_HEIGHT_SCALE = 0.4;
   const MAX_SCALE = 1.2;
 
   let fitScheduled = false;
@@ -1438,28 +1486,36 @@ def handle(raw):
       document.documentElement.clientHeight ||
       window.innerHeight;
 
+    if (!viewportWidth || !viewportHeight) {
+      return;
+    }
+
     game.style.zoom = "1";
+    game.style.width = DESIGN_WIDTH + "px";
 
-    game.style.width =
-      Math.max(
-        280,
-        Math.min(1000, viewportWidth / MIN_SCALE)
-      ) + "px";
+    const width = Math.max(
+      game.offsetWidth,
+      game.scrollWidth
+    );
 
-    const width = game.offsetWidth;
     const height = game.offsetHeight;
 
     if (!width || !height) {
       return;
     }
 
-    const scale = Math.max(
-      MIN_SCALE,
-      Math.min(
-        MAX_SCALE,
-        viewportWidth / width,
-        viewportHeight / height
-      )
+    const widthScale = viewportWidth / width;
+    const heightScale = viewportHeight / height;
+
+    const preferredScale = Math.min(
+      MAX_SCALE,
+      widthScale,
+      heightScale
+    );
+
+    const scale = Math.min(
+      widthScale,
+      Math.max(MIN_HEIGHT_SCALE, preferredScale)
     );
 
     game.style.zoom = String(scale);
@@ -1503,27 +1559,16 @@ def handle(raw):
 
   function create(tag, className = "", text = "") {
     const element = document.createElement(tag);
-
     element.className = className;
     element.textContent = text;
-
     return element;
   }
 
   function makeButton(className, text, action) {
-    const button = create(
-      "button",
-      className,
-      text
-    );
+    const button = create("button", className, text);
 
     button.type = "button";
-
-    button.disabled =
-      busy ||
-      !state ||
-      state.over;
-
+    button.disabled = busy || !state || state.over;
     button.addEventListener("click", action);
 
     return button;
@@ -1580,9 +1625,7 @@ def handle(raw):
         );
 
         if (connected.length) {
-          await window.MathJax.typesetPromise(
-            connected
-          );
+          await window.MathJax.typesetPromise(connected);
         }
 
         scheduleFit();
@@ -1599,8 +1642,7 @@ def handle(raw):
     field.replaceChildren();
 
     /*
-     * 場は両方とも、現在の手番から
-     * 読める向きにします。
+     * 両方の場を手番のプレイヤー向きにする。
      */
     field.classList.toggle(
       "rotated",
@@ -1611,7 +1653,6 @@ def handle(raw):
       field.append(
         create("div", "empty", "準備中")
       );
-
       return;
     }
 
@@ -1681,6 +1722,9 @@ def handle(raw):
         continue;
       }
 
+      /*
+       * 終了後も手札を隠さない。
+       */
       panel.hidden = false;
 
       const current =
@@ -1693,10 +1737,6 @@ def handle(raw):
           ? "あなたの番です"
           : "相手の番です";
 
-      /*
-       * 操作オプションは現在の手番だけ表示。
-       * 手札自体は両方とも常時表示します。
-       */
       options.hidden = !current;
 
       const cards = state.hands[String(player)];
@@ -1768,10 +1808,6 @@ def handle(raw):
     renderHands();
     renderHistory();
 
-    /*
-     * 中央の説明も、手番のプレイヤーから
-     * 読める向きにします。
-     */
     $("notice").classList.toggle(
       "rotated",
       Boolean(state && state.current === 2)
@@ -1779,6 +1815,7 @@ def handle(raw):
 
     $("restartButton").disabled = busy;
     $("rulesButton").disabled = busy;
+    $("historyButton").disabled = busy;
     $("cancel1").disabled = busy;
     $("cancel2").disabled = busy;
     $("reverse1").disabled = busy;
@@ -1923,14 +1960,12 @@ def handle(raw):
               `translate(0, 0) ${rotation} scale(1)`,
             opacity: 1
           },
-
           {
             transform:
               `translate(${dx}px, ${dy}px) ${rotation} scale(.7)`,
             opacity: 0.35
           }
         ],
-
         {
           duration: 500,
           easing: "ease-in-out",
@@ -1950,11 +1985,7 @@ def handle(raw):
   }
 
   async function play(side, index) {
-    if (
-      busy ||
-      !state ||
-      state.over
-    ) {
+    if (busy || !state || state.over) {
       return;
     }
 
@@ -1964,7 +1995,6 @@ def handle(raw):
         state.current +
         "の番です。先に手札を選んでください。"
       );
-
       return;
     }
 
@@ -2000,20 +2030,11 @@ def handle(raw):
           answer.error +
           "\nカードは消費していません。"
         );
-
         return;
       }
 
-      await animateCard(
-        source,
-        target,
-        player
-      );
+      await animateCard(source, target, player);
 
-      /*
-       * Python側で手番が交代した状態を受け取ります。
-       * render()で場と中央説明の向きも切り替わります。
-       */
       state = answer.state;
       selected = null;
       extras = [];
@@ -2024,9 +2045,7 @@ def handle(raw):
       if (state.over) {
         setNotice(state.result);
 
-        $("resultMessage").textContent =
-          state.result;
-
+        $("resultMessage").textContent = state.result;
         $("resultOverlay").hidden = false;
 
       } else {
@@ -2045,7 +2064,102 @@ def handle(raw):
     }
   }
 
-  function startGame() {
+  function wait(milliseconds) {
+    return new Promise(resolve => {
+      setTimeout(resolve, milliseconds);
+    });
+  }
+
+  /*
+   * 表と裏を同じ確率で選ぶ。
+   * Web Cryptoが使えない場合はMath.randomを使用。
+   */
+  function tossCoin() {
+    if (
+      window.crypto &&
+      typeof window.crypto.getRandomValues === "function"
+    ) {
+      const value = new Uint32Array(1);
+      window.crypto.getRandomValues(value);
+      return (value[0] & 1) === 0 ? 1 : 2;
+    }
+
+    return Math.random() < 0.5 ? 1 : 2;
+  }
+
+  /*
+   * コイントス結果を表示し、先攻プレイヤーを返す。
+   */
+  async function showCoinToss() {
+    const firstPlayer = tossCoin();
+
+    const overlay = $("coinOverlay");
+    const coin = $("coin");
+    const result = $("coinResult");
+
+    coin.textContent = "？";
+    result.textContent = "コイントス！";
+    overlay.hidden = false;
+
+    const reducedMotion =
+      window.matchMedia &&
+      window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+    try {
+      if (
+        !reducedMotion &&
+        typeof coin.animate === "function"
+      ) {
+        try {
+          await coin.animate(
+            [
+              {
+                transform: "translateY(0) rotateY(0deg)"
+              },
+              {
+                transform: "translateY(-45px) rotateY(900deg)",
+                offset: 0.5
+              },
+              {
+                transform: "translateY(0) rotateY(1800deg)"
+              }
+            ],
+            {
+              duration: 1500,
+              easing: "ease-in-out"
+            }
+          ).finished;
+
+        } catch (error) {
+          console.warn(
+            "コインのアニメーションを表示できませんでした:",
+            error
+          );
+        }
+
+      } else {
+        await wait(300);
+      }
+
+      const face = firstPlayer === 1 ? "表" : "裏";
+
+      coin.textContent = face;
+      result.textContent =
+        face + "！\nプレイヤー" +
+        firstPlayer + "が先攻です。";
+
+      await wait(1400);
+
+      return firstPlayer;
+
+    } finally {
+      overlay.hidden = true;
+    }
+  }
+
+  async function startGame() {
     if (!ready || busy) {
       return;
     }
@@ -2054,8 +2168,21 @@ def handle(raw):
     $("startButton").disabled = true;
 
     try {
+      /*
+       * 結果画面を閉じてからコイントス。
+       * コイン演出の間はbusyで操作を防ぐ。
+       */
+      $("resultOverlay").hidden = true;
+      $("rulesOverlay").hidden = true;
+
+      const firstPlayer = await showCoinToss();
+
+      /*
+       * コイントス結果をそのままPythonへ渡す。
+       */
       const answer = callPython({
-        action: "reset"
+        action: "reset",
+        first_player: firstPlayer
       });
 
       if (answer.error) {
@@ -2070,8 +2197,6 @@ def handle(raw):
       $("reverse2").checked = false;
 
       $("startOverlay").hidden = true;
-      $("resultOverlay").hidden = true;
-      $("rulesOverlay").hidden = true;
       $("historyPanel").hidden = true;
 
       $("historyButton").textContent =
@@ -2082,10 +2207,12 @@ def handle(raw):
         "false"
       );
 
-      /*
-       * 手番確認画面を挟まずに開始します。
-       */
-      setNotice(turnMessage());
+      setNotice(
+        "コイントスの結果、プレイヤー" +
+        firstPlayer +
+        "が先攻です。\n" +
+        turnMessage()
+      );
 
     } catch (error) {
       $("startOverlay").hidden = false;
@@ -2120,11 +2247,7 @@ def handle(raw):
   }
 
   function clearSelection() {
-    if (
-      busy ||
-      !state ||
-      state.over
-    ) {
+    if (busy || !state || state.over) {
       return;
     }
 
@@ -2165,8 +2288,11 @@ def handle(raw):
   );
 
   $("resultClose").addEventListener("click", () => {
+    /*
+     * stateは消さず、結果画面だけを閉じる。
+     */
     $("resultOverlay").hidden = true;
-    scheduleFit();
+    render();
   });
 
   $("historyButton").addEventListener("click", () => {
@@ -2187,17 +2313,8 @@ def handle(raw):
   });
 
   function openRules() {
-    $("rulesOverlay").hidden = false;
-
-    if (mathReady) {
-      mathQueue = mathQueue
-        .catch(() => {})
-        .then(() => window.MathJax.typesetPromise([
-          $("rulesOverlay")
-        ]))
-        .catch(error => {
-          console.warn("数式表示エラー:", error);
-        });
+    if (!busy) {
+      $("rulesOverlay").hidden = false;
     }
   }
 
@@ -2219,7 +2336,6 @@ def handle(raw):
   function loadScript(url, timeoutMs = 30000) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-
       let finished = false;
 
       const timer = setTimeout(() => {
@@ -2331,9 +2447,9 @@ def handle(raw):
       $("startButton").disabled = false;
 
       $("startMessage").textContent =
-        "準備ができました。ゲームを始めてください。";
+        "準備ができました。コイントスして始めてください。";
 
-      setNotice("ゲームを始めてください。");
+      setNotice("コイントスして始めてください。");
       render();
 
     } catch (error) {
