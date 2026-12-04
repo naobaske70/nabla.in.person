@@ -2,8 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ナブラ演算子ゲーム（対面対戦）</title>
+<meta name="viewport"
+  content="width=device-width, initial-scale=1">
+
+<title>ナブラ演算子ゲーム 対面対戦</title>
 
 <style>
 :root {
@@ -20,8 +22,12 @@ body {
   padding: 10px;
   color: var(--light);
   background: #18382c;
-  font-family: -apple-system, BlinkMacSystemFont,
-    "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Hiragino Kaku Gothic ProN",
+    "Yu Gothic",
+    sans-serif;
 }
 
 main {
@@ -36,9 +42,10 @@ h1 {
   font-size: clamp(20px, 3vw, 30px);
 }
 
-h2, h3 {
+h2 {
   margin: 0 0 8px;
   color: var(--gold);
+  font-size: 19px;
 }
 
 button {
@@ -91,16 +98,17 @@ input:focus-visible {
   background: #713e35;
 }
 
-.info {
+.center-panel {
   text-align: center;
-  line-height: 1.5;
 }
 
 .notice {
   min-height: 42px;
+  padding: 8px;
   color: #ffe3a0;
-  white-space: pre-wrap;
   text-align: center;
+  white-space: pre-wrap;
+  line-height: 1.5;
 }
 
 .rotated {
@@ -247,9 +255,25 @@ input:focus-visible {
   padding: 7px;
 }
 
+.peek-area {
+  text-align: center;
+}
+
+.peek-button {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.peek-button:active {
+  background: #597743;
+}
+
 .history {
   max-height: 260px;
   overflow: auto;
+  text-align: left;
 }
 
 .history-entry {
@@ -299,6 +323,13 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.flying-card {
+  position: fixed !important;
+  z-index: 200;
+  pointer-events: none;
+  margin: 0 !important;
+}
+
 @media (max-width: 650px) {
   .card {
     width: 86px;
@@ -315,6 +346,12 @@ input:focus-visible {
 
   .card.limit .card-symbol {
     font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flying-card {
+    display: none;
   }
 }
 </style>
@@ -339,9 +376,10 @@ window.MathJax = {
   <!-- プレイヤー２の手札 -->
   <section id="handPanel2" class="panel rotated" hidden>
     <h2>プレイヤー２の手札</h2>
+
     <div id="hand2" class="cards hand-cards"></div>
 
-    <div class="hand-options">
+    <div id="handOptions2" class="hand-options">
       <label>
         <input id="reverse2" type="checkbox">
         関数÷基底
@@ -351,22 +389,35 @@ window.MathJax = {
         選択解除
       </button>
     </div>
+
+    <div id="peekArea2" class="peek-area" hidden>
+      <button id="peek2" class="control peek-button">
+        押している間だけ手札を見る
+      </button>
+    </div>
   </section>
 
   <!-- プレイヤー２の場 -->
   <section id="field2"
-    class="player-area player-two rotated">
+    class="player-area player-two">
   </section>
 
-  <section class="panel info">
-    <div id="counts">ゲームを準備しています…</div>
+  <!-- 説明・操作ボタンは２つの場の中央 -->
+  <section class="panel center-panel">
+    <div id="notice"
+      class="notice"
+      role="status"
+      aria-live="polite">
+      起動しています…
+    </div>
 
-    <div class="toolbar" style="margin-top:8px">
+    <div class="toolbar">
       <button id="rulesButton" class="control">
         遊び方
       </button>
 
-      <button id="historyButton" class="control"
+      <button id="historyButton"
+        class="control"
         aria-expanded="false"
         aria-controls="historyPanel">
         操作履歴を開く
@@ -376,32 +427,25 @@ window.MathJax = {
         最初から
       </button>
     </div>
-  </section>
 
-  <div id="notice"
-    class="panel notice"
-    role="status"
-    aria-live="polite">
-    起動しています…
-  </div>
-
-  <section id="historyPanel" class="panel" hidden>
-    <h2>操作履歴</h2>
-    <div id="history" class="history">
-      まだ操作はありません。
+    <div id="historyPanel" hidden>
+      <h2 style="margin-top:12px">操作履歴</h2>
+      <div id="history" class="history">
+        まだ操作はありません。
+      </div>
     </div>
   </section>
 
   <!-- プレイヤー１の場 -->
-  <section id="field1" class="player-area">
-  </section>
+  <section id="field1" class="player-area"></section>
 
   <!-- プレイヤー１の手札 -->
   <section id="handPanel1" class="panel" hidden>
     <h2>プレイヤー１の手札</h2>
+
     <div id="hand1" class="cards hand-cards"></div>
 
-    <div class="hand-options">
+    <div id="handOptions1" class="hand-options">
       <label>
         <input id="reverse1" type="checkbox">
         関数÷基底
@@ -411,11 +455,18 @@ window.MathJax = {
         選択解除
       </button>
     </div>
+
+    <div id="peekArea1" class="peek-area" hidden>
+      <button id="peek1" class="control peek-button">
+        押している間だけ手札を見る
+      </button>
+    </div>
   </section>
 </main>
 
 <!-- 起動画面 -->
-<div id="startOverlay" class="overlay"
+<div id="startOverlay"
+  class="overlay"
   role="dialog"
   aria-modal="true"
   aria-labelledby="startTitle">
@@ -448,7 +499,9 @@ window.MathJax = {
 </div>
 
 <!-- ターン交代画面 -->
-<div id="turnOverlay" class="overlay" hidden
+<div id="turnOverlay"
+  class="overlay"
+  hidden
   role="dialog"
   aria-modal="true"
   aria-labelledby="turnTitle">
@@ -468,7 +521,9 @@ window.MathJax = {
 </div>
 
 <!-- 遊び方 -->
-<div id="rulesOverlay" class="overlay" hidden
+<div id="rulesOverlay"
+  class="overlay"
+  hidden
   role="dialog"
   aria-modal="true"
   aria-labelledby="rulesTitle">
@@ -479,12 +534,23 @@ window.MathJax = {
     <ol>
       <li>
         両者の場は、1・x・x²の３つの基底から始まります。
-        先攻はランダムに決まります。
+        先攻はランダムです。
       </li>
 
       <li>
         交代画面で「手札を見る」を押すと、
-        そのプレイヤーの手札だけが表示されます。
+        手番のプレイヤーの手札が表示されます。
+      </li>
+
+      <li>
+        相手の手番中は、自分側のボタンを
+        押している間だけ自分の手札を確認できます。
+        指を離すと隠れます。
+      </li>
+
+      <li>
+        両方の場は、手番のプレイヤーから
+        読める向きに切り替わります。
       </li>
 
       <li>
@@ -498,7 +564,7 @@ window.MathJax = {
       </li>
 
       <li>
-        関数を基底で割る場合は、手札の下にある
+        関数を基底で割る場合は
         「関数÷基底」にチェックを入れます。
       </li>
 
@@ -515,8 +581,8 @@ window.MathJax = {
     </ol>
 
     <p>
-      計算結果を確認できない操作や、この版で対応していない
-      操作は、カードを消費せずに拒否します。
+      計算結果を確認できない操作や未対応の操作は、
+      カードを消費せずに拒否します。
       カード枚数は仮設定です。
     </p>
 
@@ -527,13 +593,16 @@ window.MathJax = {
 </div>
 
 <!-- 結果画面 -->
-<div id="resultOverlay" class="overlay" hidden
+<div id="resultOverlay"
+  class="overlay"
+  hidden
   role="dialog"
   aria-modal="true"
   aria-labelledby="resultTitle">
 
   <div class="dialog">
     <h2 id="resultTitle">ゲーム終了</h2>
+
     <p id="resultMessage" style="white-space:pre-wrap"></p>
 
     <div class="toolbar">
@@ -552,7 +621,9 @@ window.MathJax = {
 <script id="pythonSource" type="text/plain">
 import json
 import random
+import re
 import sympy as sp
+
 from sympy.calculus.util import continuous_domain
 
 x = sp.Symbol("x", real=True)
@@ -640,9 +711,42 @@ def card_kind(card_id):
     return META[card_id][1]
 
 
+def card_data(card_id):
+    return {
+        "id": card_id,
+        "label": card_label(card_id),
+        "kind": card_kind(card_id)
+    }
+
+
 def expr_text(value):
-    # 操作履歴用の文字表示。
-    return str(value).replace("**", "^")
+    """
+    操作履歴用の文字表示。
+    sin(x) → sin x
+    cos(x) → cos x
+    """
+    result = str(value).replace("**", "^")
+
+    return re.sub(
+        r"\b(sin|cos)$x$",
+        lambda match: match.group(1) + " x",
+        result
+    )
+
+
+def expr_latex(value):
+    """
+    場の基底用の表示。
+
+    負の整数乗をできるだけ分数にまとめる。
+    この変換は表示用であり、場の計算値は変更しない。
+    """
+    display_value = sp.together(value)
+
+    return sp.latex(
+        display_value,
+        fold_func_brackets=True
+    )
 
 
 def player_name(player):
@@ -691,6 +795,7 @@ def clean_field(values):
                 ):
                     duplicate = True
                     break
+
             except Exception:
                 pass
 
@@ -727,7 +832,9 @@ def check_real(value):
 
     try:
         domain = continuous_domain(
-            value, x, sp.S.Reals
+            value,
+            x,
+            sp.S.Reals
         )
 
         if domain == sp.S.EmptySet:
@@ -778,7 +885,9 @@ def take_limit(expr, card_id):
     try:
         if card_id == "lim0":
             domain = continuous_domain(
-                expr, x, sp.S.Reals
+                expr,
+                x,
+                sp.S.Reals
             )
 
             if domain.contains(0) is not sp.S.true:
@@ -786,8 +895,19 @@ def take_limit(expr, card_id):
                     "x=0が定義域に含まれません。"
                 )
 
-            left = sp.limit(expr, x, 0, dir="-")
-            right = sp.limit(expr, x, 0, dir="+")
+            left = sp.limit(
+                expr,
+                x,
+                0,
+                dir="-"
+            )
+
+            right = sp.limit(
+                expr,
+                x,
+                0,
+                dir="+"
+            )
 
             if left != right:
                 if sp.simplify(left - right) != 0:
@@ -803,7 +923,11 @@ def take_limit(expr, card_id):
             else sp.oo
         )
 
-        value = sp.limit(expr, x, point)
+        value = sp.limit(
+            expr,
+            x,
+            point
+        )
 
         if card_id in ("limsup", "liminf"):
             if isinstance(value, sp.AccumBounds):
@@ -851,11 +975,14 @@ def transform(
 
             return (
                 after,
-                card_label(card_id) + "を基底として追加"
+                card_label(card_id)
+                + "を基底として追加"
             )
 
         order = (
-            2 if card_id == "triangle" else 1
+            2
+            if card_id == "triangle"
+            else 1
         )
 
         after = clean_field([
@@ -865,7 +992,9 @@ def transform(
 
         return (
             after,
-            "場の全基底を" + str(order) + "回微分"
+            "場の全基底を"
+            + str(order)
+            + "回微分"
         )
 
     if (
@@ -951,13 +1080,14 @@ def transform(
 
         if card_id.startswith("lim"):
             changed = take_limit(
-                original, card_id
+                original,
+                card_id
             )
 
             if changed is None:
                 after = clean_field(
-                    before[:index] +
-                    before[index + 1:]
+                    before[:index]
+                    + before[index + 1:]
                 )
 
                 return (
@@ -1035,14 +1165,17 @@ def reset_game():
     game = {
         "deck": make_deck(),
         "discard": [],
+
         "hands": {
             1: [],
             2: []
         },
+
         "fields": {
             1: [sp.Integer(1), x, x**2],
             2: [sp.Integer(1), x, x**2]
         },
+
         "current": random.choice([1, 2]),
         "turn": 1,
         "over": False,
@@ -1058,35 +1191,24 @@ def browser_state():
     current = game["current"]
 
     return {
-        "deck": len(game["deck"]),
-        "discard": len(game["discard"]),
         "current": current,
         "turn": game["turn"],
         "over": game["over"],
         "result": game["result"],
 
-        "handCounts": {
-            "1": len(game["hands"][1]),
-            "2": len(game["hands"][2])
-        },
-
         "hand": [
-            {
-                "id": card_id,
-                "label": card_label(card_id),
-                "kind": card_kind(card_id)
-            }
+            card_data(card_id)
             for card_id in game["hands"][current]
         ] if not game["over"] else [],
 
-        # 基底をLaTeX形式で表示する。
         "fields": {
             "1": [
-                sp.latex(value)
+                expr_latex(value)
                 for value in game["fields"][1]
             ],
+
             "2": [
-                sp.latex(value)
+                expr_latex(value)
                 for value in game["fields"][2]
             ]
         },
@@ -1101,26 +1223,32 @@ def check_end():
 
     if empty1 and empty2:
         game["over"] = True
+
         game["result"] = (
             "両者が0次元になりました。"
             "この版では引き分けです。"
         )
+
         return True
 
     if empty1:
         game["over"] = True
+
         game["result"] = (
             "プレイヤー１が0次元になりました。"
             "プレイヤー２の勝利です！"
         )
+
         return True
 
     if empty2:
         game["over"] = True
+
         game["result"] = (
             "プレイヤー２が0次元になりました。"
             "プレイヤー１の勝利です！"
         )
+
         return True
 
     if not game["deck"]:
@@ -1229,7 +1357,11 @@ def play(request):
     target = (
         "場全体"
         if index is None
-        else "基底「" + expr_text(before[index]) + "」"
+        else (
+            "基底「"
+            + expr_text(before[index])
+            + "」"
+        )
     )
 
     direction = (
@@ -1265,7 +1397,10 @@ def play(request):
     game["history"].insert(0, entry)
 
     if not check_end():
-        game["current"] = 2 if player == 1 else 1
+        game["current"] = (
+            2 if player == 1 else 1
+        )
+
         game["turn"] += 1
 
 
@@ -1287,6 +1422,34 @@ def handle(raw):
 
             return json.dumps(
                 {"state": browser_state()},
+                ensure_ascii=False
+            )
+
+        if action == "peek":
+            if game is None or game["over"]:
+                raise InvalidMove(
+                    "手札を確認できません。"
+                )
+
+            player = request.get("player")
+
+            if player not in (1, 2):
+                raise InvalidMove(
+                    "プレイヤーの指定が不正です。"
+                )
+
+            if player == game["current"]:
+                raise InvalidMove(
+                    "手番のプレイヤーは通常の手札を確認してください。"
+                )
+
+            return json.dumps(
+                {
+                    "hand": [
+                        card_data(card_id)
+                        for card_id in game["hands"][player]
+                    ]
+                },
                 ensure_ascii=False
             )
 
@@ -1345,7 +1508,9 @@ def handle(raw):
   };
 
   let pyodide = null;
+  let pythonHandle = null;
   let ready = false;
+
   let state = null;
   let selected = null;
   let extras = [];
@@ -1355,25 +1520,40 @@ def handle(raw):
   let mathReady = false;
   let mathQueue = Promise.resolve();
 
+  let peekPlayer = null;
+  let peekHand = null;
+  let activePointer = null;
+
   function setNotice(message) {
     $("notice").textContent = message;
   }
 
   function create(tag, className = "", text = "") {
     const element = document.createElement(tag);
+
     element.className = className;
     element.textContent = text;
+
     return element;
   }
 
   function createButton(className, text, action) {
-    const button = create("button", className, text);
+    const button = create(
+      "button",
+      className,
+      text
+    );
 
     button.type = "button";
+
     button.disabled =
-      busy || !state || state.over || !revealed;
+      busy ||
+      !state ||
+      state.over ||
+      !revealed;
 
     button.addEventListener("click", action);
+
     return button;
   }
 
@@ -1382,7 +1562,8 @@ def handle(raw):
     formula,
     bottom,
     className,
-    action
+    action,
+    disabled = false
   ) {
     const button = createButton(
       "card " + className,
@@ -1390,23 +1571,25 @@ def handle(raw):
       action
     );
 
+    if (disabled) {
+      button.disabled = true;
+    }
+
     button.append(
       create("span", "card-top", top),
+
       create(
         "span",
         "card-symbol",
         "\$" + formula + "\$"
       ),
+
       create("span", "card-bottom", bottom)
     );
 
     return button;
   }
 
-  /*
-   * 描画したカードの数式をMathJaxで変換する。
-   * 連続操作時も変換を順番に行う。
-   */
   function typesetCards() {
     if (!mathReady) return;
 
@@ -1422,11 +1605,16 @@ def handle(raw):
         );
 
         if (connected.length) {
-          await window.MathJax.typesetPromise(connected);
+          await window.MathJax.typesetPromise(
+            connected
+          );
         }
       })
       .catch(error => {
-        console.warn("数式表示エラー:", error);
+        console.warn(
+          "数式表示エラー:",
+          error
+        );
       });
   }
 
@@ -1434,14 +1622,22 @@ def handle(raw):
     const field = $("field" + player);
     field.replaceChildren();
 
+    // 両方の場を現在の手番から読める向きにする。
+    field.classList.toggle(
+      "rotated",
+      Boolean(state && state.current === 2)
+    );
+
     if (!state) {
       field.appendChild(
         create("div", "empty", "準備中")
       );
+
       return;
     }
 
     const head = create("div", "area-head");
+
     const title = create(
       "h2",
       "",
@@ -1488,47 +1684,102 @@ def handle(raw):
     field.append(head, cards);
   }
 
-  function renderHand() {
+  function renderHands() {
     for (const player of [1, 2]) {
-      $("handPanel" + player).hidden = true;
-      $("hand" + player).replaceChildren();
+      const panel = $("handPanel" + player);
+      const hand = $("hand" + player);
+      const options = $("handOptions" + player);
+      const peekArea = $("peekArea" + player);
+      const peekButton = $("peek" + player);
+
+      hand.replaceChildren();
+
+      if (!state || state.over || !revealed) {
+        panel.hidden = true;
+        continue;
+      }
+
+      panel.hidden = false;
+
+      const isCurrent = player === state.current;
+
+      options.hidden = !isCurrent;
+      peekArea.hidden = isCurrent;
+      peekButton.disabled = busy;
+
+      if (isCurrent) {
+        state.hand.forEach((item, index) => {
+          let styles = "";
+
+          if (item.id.startsWith("lim")) {
+            styles += " limit";
+          }
+
+          if (selected === index) {
+            styles += " selected";
+          }
+
+          if (extras.includes(index)) {
+            styles += " extra";
+          }
+
+          hand.appendChild(
+            createCard(
+              item.kind === "function"
+                ? "関数"
+                : "演算子",
+
+              cardMath[item.id] || item.label,
+
+              "手札 " + (index + 1),
+
+              styles,
+
+              () => choose(index)
+            )
+          );
+        });
+
+      } else if (
+        peekPlayer === player &&
+        peekHand !== null
+      ) {
+        peekHand.forEach((item, index) => {
+          let styles = "";
+
+          if (item.id.startsWith("lim")) {
+            styles += " limit";
+          }
+
+          hand.appendChild(
+            createCard(
+              item.kind === "function"
+                ? "関数"
+                : "演算子",
+
+              cardMath[item.id] || item.label,
+
+              "手札 " + (index + 1),
+
+              styles,
+
+              () => {},
+
+              true
+            )
+          );
+        });
+
+      } else {
+        hand.appendChild(
+          create(
+            "div",
+            "empty",
+            "手札は隠されています"
+          )
+        );
+      }
     }
-
-    if (!state || state.over || !revealed) {
-      return;
-    }
-
-    const player = state.current;
-    const panel = $("handPanel" + player);
-    const hand = $("hand" + player);
-
-    panel.hidden = false;
-
-    state.hand.forEach((item, index) => {
-      let styles = "";
-
-      if (item.id.startsWith("lim")) {
-        styles += " limit";
-      }
-
-      if (selected === index) {
-        styles += " selected";
-      }
-
-      if (extras.includes(index)) {
-        styles += " extra";
-      }
-
-      hand.appendChild(
-        createCard(
-          item.kind === "function" ? "関数" : "演算子",
-          cardMath[item.id] || item.label,
-          "手札 " + (index + 1),
-          styles,
-          () => choose(index)
-        )
-      );
-    });
   }
 
   function renderHistory() {
@@ -1542,7 +1793,11 @@ def handle(raw):
 
     for (const entry of state.history) {
       history.appendChild(
-        create("div", "history-entry", entry)
+        create(
+          "div",
+          "history-entry",
+          entry
+        )
       );
     }
   }
@@ -1550,20 +1805,15 @@ def handle(raw):
   function render() {
     renderField(2);
     renderField(1);
-    renderHand();
+    renderHands();
     renderHistory();
 
-    if (state) {
-      $("counts").textContent =
-        "山札 " + state.deck + "枚 ／ " +
-        "捨て札 " + state.discard + "枚 ／ " +
-        "手札：プレイヤー１ " + state.handCounts["1"] +
-        "枚・プレイヤー２ " + state.handCounts["2"] +
-        "枚 ／ " +
-        (state.over
-          ? "ゲーム終了"
-          : "プレイヤー" + state.current + "の番");
+    $("notice").classList.toggle(
+      "rotated",
+      Boolean(state && state.current === 2)
+    );
 
+    if (state) {
       $("restartButton").disabled = busy;
       $("rulesButton").disabled = busy;
       $("cancel1").disabled = busy;
@@ -1583,11 +1833,14 @@ def handle(raw):
       return;
     }
 
+    clearPeek(false);
+
     const item = state.hand[index];
 
     if (selected === index) {
       selected = null;
       extras = [];
+
       setNotice("選択を解除しました。");
       render();
       return;
@@ -1622,6 +1875,7 @@ def handle(raw):
       setNotice(
         "使う関数カードを追加選択し、対象の基底を押してください。"
       );
+
     } else {
       setNotice(
         "対象の場または基底を押してください。"
@@ -1631,21 +1885,98 @@ def handle(raw):
     render();
   }
 
-  async function callPython(request) {
-    pyodide.globals.set(
-      "browser_request_json",
+  function callPython(request) {
+    const result = pythonHandle(
       JSON.stringify(request)
-    );
-
-    const result = await pyodide.runPythonAsync(
-      "handle(browser_request_json)"
     );
 
     return JSON.parse(result);
   }
 
+  function clearPeek(redraw = true) {
+    const hadPeek =
+      peekPlayer !== null ||
+      peekHand !== null ||
+      activePointer !== null;
+
+    peekPlayer = null;
+    peekHand = null;
+    activePointer = null;
+
+    if (redraw && hadPeek) {
+      render();
+    }
+  }
+
+  function startPeek(player, event) {
+    if (
+      busy ||
+      !state ||
+      state.over ||
+      !revealed ||
+      player === state.current ||
+      activePointer !== null
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+
+    activePointer = event.pointerId;
+    peekPlayer = player;
+
+    try {
+      event.currentTarget.setPointerCapture(
+        event.pointerId
+      );
+    } catch (_) {
+      // window側の終了イベントでも手札を隠す。
+    }
+
+    try {
+      const answer = callPython({
+        action: "peek",
+        player
+      });
+
+      if (answer.error) {
+        clearPeek(false);
+        setNotice(answer.error);
+        render();
+        return;
+      }
+
+      peekHand = answer.hand;
+      render();
+
+    } catch (error) {
+      clearPeek(false);
+
+      setNotice(
+        "手札を確認できませんでした：" +
+        error.message
+      );
+
+      render();
+    }
+  }
+
+  function endPeek(event) {
+    if (
+      activePointer !== null &&
+      (
+        event === undefined ||
+        event.pointerId === activePointer
+      )
+    ) {
+      clearPeek();
+    }
+  }
+
   function showTurnScreen() {
     if (!state || state.over) return;
+
+    clearPeek(false);
 
     revealed = false;
     selected = null;
@@ -1655,7 +1986,9 @@ def handle(raw):
     $("reverse2").checked = false;
 
     $("turnTitle").textContent =
-      "プレイヤー" + state.current + "の番です";
+      "プレイヤー" +
+      state.current +
+      "の番です";
 
     $("turnDialog").classList.toggle(
       "rotated",
@@ -1663,8 +1996,95 @@ def handle(raw):
     );
 
     $("turnOverlay").hidden = false;
+
     setNotice("手札は隠されています。");
     render();
+  }
+
+  async function animateCard(source, target) {
+    if (!source || !target) return;
+
+    if (
+      window.matchMedia &&
+      window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
+    ) {
+      return;
+    }
+
+    const a = source.getBoundingClientRect();
+    const b = target.getBoundingClientRect();
+
+    const copy = source.cloneNode(true);
+
+    copy.classList.remove(
+      "selected",
+      "extra"
+    );
+
+    copy.classList.add("flying-card");
+
+    Object.assign(copy.style, {
+      left: a.left + "px",
+      top: a.top + "px",
+      width: a.width + "px",
+      height: a.height + "px",
+      minHeight: a.height + "px"
+    });
+
+    document.body.appendChild(copy);
+
+    const dx =
+      b.left + b.width / 2 -
+      (a.left + a.width / 2);
+
+    const dy =
+      b.top + b.height / 2 -
+      (a.top + a.height / 2);
+
+    const rotation = state.current === 2
+      ? "rotate(180deg)"
+      : "rotate(0deg)";
+
+    try {
+      if (typeof copy.animate !== "function") {
+        return;
+      }
+
+      const animation = copy.animate(
+        [
+          {
+            transform:
+              `translate(0, 0) ${rotation} scale(1)`,
+            opacity: 1
+          },
+
+          {
+            transform:
+              `translate(${dx}px, ${dy}px) ${rotation} scale(0.7)`,
+            opacity: 0.35
+          }
+        ],
+
+        {
+          duration: 500,
+          easing: "ease-in-out",
+          fill: "forwards"
+        }
+      );
+
+      await animation.finished;
+
+    } catch (error) {
+      console.warn(
+        "エフェクトを表示できませんでした:",
+        error
+      );
+
+    } finally {
+      copy.remove();
+    }
   }
 
   async function play(side, index) {
@@ -1684,12 +2104,22 @@ def handle(raw):
 
     const player = state.current;
 
+    clearPeek(false);
+
+    const source = $("hand" + player)
+      .querySelectorAll(".card")[selected];
+
+    const field = $("field" + side);
+
+    const target = index === null
+      ? field.querySelector(".control")
+      : field.querySelectorAll(".basis-card")[index];
+
     busy = true;
-    render();
     setNotice("計算しています…");
 
     try {
-      const answer = await callPython({
+      const answer = callPython({
         action: "play",
         side,
         index,
@@ -1704,8 +2134,12 @@ def handle(raw):
           answer.error +
           "\nカードは消費していません。"
         );
+
         return;
       }
+
+      // 成功時のみ、主に選択したカードを飛ばす。
+      await animateCard(source, target);
 
       state = answer.state;
       selected = null;
@@ -1716,8 +2150,11 @@ def handle(raw):
         render();
         setNotice(state.result);
 
-        $("resultMessage").textContent = state.result;
+        $("resultMessage").textContent =
+          state.result;
+
         $("resultOverlay").hidden = false;
+
       } else {
         showTurnScreen();
       }
@@ -1737,6 +2174,8 @@ def handle(raw):
   async function startGame() {
     if (!ready || busy) return;
 
+    clearPeek(false);
+
     busy = true;
     $("startButton").disabled = true;
 
@@ -1744,7 +2183,7 @@ def handle(raw):
       "新しいゲームを準備しています…";
 
     try {
-      const answer = await callPython({
+      const answer = callPython({
         action: "reset"
       });
 
@@ -1776,7 +2215,8 @@ def handle(raw):
       $("startOverlay").hidden = false;
 
       $("startMessage").textContent =
-        "開始できませんでした：" + error.message;
+        "開始できませんでした：" +
+        error.message;
 
     } finally {
       busy = false;
@@ -1787,6 +2227,8 @@ def handle(raw):
 
   function requestRestart() {
     if (busy) return;
+
+    clearPeek();
 
     if (
       state &&
@@ -1804,25 +2246,31 @@ def handle(raw):
   function clearSelection() {
     if (busy || !revealed) return;
 
+    clearPeek(false);
     selected = null;
     extras = [];
+
     setNotice("選択を解除しました。");
     render();
   }
 
-  $("revealButton").addEventListener("click", () => {
-    if (!state || busy || state.over) return;
+  $("revealButton").addEventListener(
+    "click",
+    () => {
+      if (!state || busy || state.over) return;
 
-    revealed = true;
-    $("turnOverlay").hidden = true;
+      revealed = true;
+      $("turnOverlay").hidden = true;
 
-    setNotice(
-      "プレイヤー" + state.current +
-      "の番です。手札を選んでください。"
-    );
+      setNotice(
+        "プレイヤー" +
+        state.current +
+        "の番です。手札を選んでください。"
+      );
 
-    render();
-  });
+      render();
+    }
+  );
 
   $("cancel1").addEventListener(
     "click",
@@ -1832,6 +2280,59 @@ def handle(raw):
   $("cancel2").addEventListener(
     "click",
     clearSelection
+  );
+
+  for (const player of [1, 2]) {
+    const button = $("peek" + player);
+
+    button.addEventListener(
+      "pointerdown",
+      event => startPeek(player, event)
+    );
+
+    button.addEventListener(
+      "pointerup",
+      endPeek
+    );
+
+    button.addEventListener(
+      "pointercancel",
+      endPeek
+    );
+
+    button.addEventListener(
+      "lostpointercapture",
+      endPeek
+    );
+
+    button.addEventListener(
+      "contextmenu",
+      event => event.preventDefault()
+    );
+  }
+
+  window.addEventListener(
+    "pointerup",
+    endPeek
+  );
+
+  window.addEventListener(
+    "pointercancel",
+    endPeek
+  );
+
+  window.addEventListener(
+    "blur",
+    () => clearPeek()
+  );
+
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) {
+        clearPeek();
+      }
+    }
   );
 
   $("startButton").addEventListener(
@@ -1849,25 +2350,37 @@ def handle(raw):
     startGame
   );
 
-  $("resultClose").addEventListener("click", () => {
-    $("resultOverlay").hidden = true;
-  });
+  $("resultClose").addEventListener(
+    "click",
+    () => {
+      $("resultOverlay").hidden = true;
+    }
+  );
 
-  $("historyButton").addEventListener("click", () => {
-    const panel = $("historyPanel");
-    panel.hidden = !panel.hidden;
+  $("historyButton").addEventListener(
+    "click",
+    () => {
+      clearPeek(false);
 
-    $("historyButton").textContent = panel.hidden
-      ? "操作履歴を開く"
-      : "操作履歴を閉じる";
+      const panel = $("historyPanel");
+      panel.hidden = !panel.hidden;
 
-    $("historyButton").setAttribute(
-      "aria-expanded",
-      String(!panel.hidden)
-    );
-  });
+      $("historyButton").textContent =
+        panel.hidden
+          ? "操作履歴を開く"
+          : "操作履歴を閉じる";
+
+      $("historyButton").setAttribute(
+        "aria-expanded",
+        String(!panel.hidden)
+      );
+
+      render();
+    }
+  );
 
   function openRules() {
+    clearPeek();
     $("rulesOverlay").hidden = false;
   }
 
@@ -1881,9 +2394,12 @@ def handle(raw):
     openRules
   );
 
-  $("closeRules").addEventListener("click", () => {
-    $("rulesOverlay").hidden = true;
-  });
+  $("closeRules").addEventListener(
+    "click",
+    () => {
+      $("rulesOverlay").hidden = true;
+    }
+  );
 
   function loadScript(url, timeoutMs = 30000) {
     return new Promise((resolve, reject) => {
@@ -1896,9 +2412,11 @@ def handle(raw):
         finished = true;
         script.remove();
 
-        reject(new Error(
-          "ファイルの読み込みがタイムアウトしました。"
-        ));
+        reject(
+          new Error(
+            "ファイルの読み込みがタイムアウトしました。"
+          )
+        );
       }, timeoutMs);
 
       script.onload = () => {
@@ -1915,9 +2433,11 @@ def handle(raw):
         finished = true;
         clearTimeout(timer);
 
-        reject(new Error(
-          "ファイルを読み込めませんでした。"
-        ));
+        reject(
+          new Error(
+            "ファイルを読み込めませんでした。"
+          )
+        );
       };
 
       script.src = url;
@@ -1930,7 +2450,9 @@ def handle(raw):
       $("startMessage").textContent =
         "数式表示を読み込んでいます…";
 
-      setNotice("数式表示を読み込んでいます…");
+      setNotice(
+        "数式表示を読み込んでいます…"
+      );
 
       await loadScript(
         "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
@@ -1952,13 +2474,17 @@ def handle(raw):
       $("startMessage").textContent =
         "計算環境を読み込んでいます…";
 
-      setNotice("計算環境を読み込んでいます…");
+      setNotice(
+        "計算環境を読み込んでいます…"
+      );
 
       await loadScript(
         "https://cdn.jsdelivr.net/pyodide/v0.27.4/full/pyodide.js"
       );
 
-      if (typeof window.loadPyodide !== "function") {
+      if (
+        typeof window.loadPyodide !== "function"
+      ) {
         throw new Error(
           "Pyodideを開始できませんでした。"
         );
@@ -1972,7 +2498,9 @@ def handle(raw):
       $("startMessage").textContent =
         "数学ライブラリを読み込んでいます…";
 
-      setNotice("数学ライブラリを読み込んでいます…");
+      setNotice(
+        "数学ライブラリを読み込んでいます…"
+      );
 
       try {
         await pyodide.loadPackage("sympy");
@@ -1995,6 +2523,8 @@ def handle(raw):
       await pyodide.runPythonAsync(
         $("pythonSource").textContent
       );
+
+      pythonHandle = pyodide.globals.get("handle");
 
       ready = true;
       $("startButton").disabled = false;
