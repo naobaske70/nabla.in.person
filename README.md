@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -52,11 +53,21 @@ input:focus-visible {
   display: none !important;
 }
 
+/* ゲーム画面の幅 */
 main {
   width: 100%;
   max-width: 1000px;
   margin: 0 auto;
   padding: 8px;
+}
+
+/* ゲーム画面の上部余白を詰める */
+#game {
+  padding-top: 2px;
+}
+
+#game > section:first-child {
+  margin-top: 0;
 }
 
 h2 {
@@ -381,7 +392,6 @@ window.MathJax = {
 <!-- ゲーム画面：上部タイトルなし -->
 <main id="game">
 
-  <!-- プレイヤー２の手札 -->
   <section id="handPanel2" class="panel rotated" hidden>
     <h2>プレイヤー２の手札</h2>
 
@@ -403,7 +413,6 @@ window.MathJax = {
 
   <section id="field2" class="field player-two"></section>
 
-  <!-- 中央 -->
   <section class="panel center-panel">
     <div id="notice"
          class="notice"
@@ -440,7 +449,6 @@ window.MathJax = {
 
   <section id="field1" class="field"></section>
 
-  <!-- プレイヤー１の手札 -->
   <section id="handPanel1" class="panel" hidden>
     <h2>プレイヤー１の手札</h2>
 
@@ -462,7 +470,7 @@ window.MathJax = {
 
 </main>
 
-<!-- 起動画面：こちらのタイトルは残しています -->
+<!-- 起動画面 -->
 <div id="startOverlay"
      class="overlay"
      role="dialog"
