@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ナブラ演算子ゲーム（対面対戦）</title>
 
 <style>
@@ -41,11 +41,8 @@ h2, h3 {
   color: var(--gold);
 }
 
-button, select {
-  font: inherit;
-}
-
 button {
+  font: inherit;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -56,7 +53,6 @@ button:disabled {
 }
 
 button:focus-visible,
-select:focus-visible,
 input:focus-visible {
   outline: 3px solid white;
   outline-offset: 2px;
@@ -211,11 +207,18 @@ input:focus-visible {
 }
 
 .card-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
+  min-width: 0;
   max-height: 85px;
   overflow: auto;
-  overflow-wrap: anywhere;
   font-size: 19px;
+}
+
+.card-symbol mjx-container {
+  margin: 0 auto !important;
 }
 
 .card.limit .card-symbol {
@@ -315,6 +318,17 @@ input:focus-visible {
   }
 }
 </style>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [["\$", "\$"]]
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
 </head>
 
 <body>
@@ -322,10 +336,8 @@ input:focus-visible {
 <main>
   <h1>∇ ナブラ演算子ゲーム（対面対戦）</h1>
 
-  <!-- プレイヤー２の手札：上側から読める向き -->
-  <section id="handPanel2"
-    class="panel rotated"
-    hidden>
+  <!-- プレイヤー２の手札 -->
+  <section id="handPanel2" class="panel rotated" hidden>
     <h2>プレイヤー２の手札</h2>
     <div id="hand2" class="cards hand-cards"></div>
 
@@ -402,9 +414,10 @@ input:focus-visible {
   </section>
 </main>
 
-<!-- 起動・開始画面 -->
+<!-- 起動画面 -->
 <div id="startOverlay" class="overlay"
-  role="dialog" aria-modal="true"
+  role="dialog"
+  aria-modal="true"
   aria-labelledby="startTitle">
 
   <div class="dialog">
@@ -436,7 +449,8 @@ input:focus-visible {
 
 <!-- ターン交代画面 -->
 <div id="turnOverlay" class="overlay" hidden
-  role="dialog" aria-modal="true"
+  role="dialog"
+  aria-modal="true"
   aria-labelledby="turnTitle">
 
   <div id="turnDialog" class="dialog">
@@ -455,7 +469,8 @@ input:focus-visible {
 
 <!-- 遊び方 -->
 <div id="rulesOverlay" class="overlay" hidden
-  role="dialog" aria-modal="true"
+  role="dialog"
+  aria-modal="true"
   aria-labelledby="rulesTitle">
 
   <div class="dialog">
@@ -500,8 +515,8 @@ input:focus-visible {
     </ol>
 
     <p>
-      計算結果を確認できない操作は、
-      この版ではカードを消費せずに拒否します。
+      計算結果を確認できない操作や、この版で対応していない
+      操作は、カードを消費せずに拒否します。
       カード枚数は仮設定です。
     </p>
 
@@ -513,12 +528,13 @@ input:focus-visible {
 
 <!-- 結果画面 -->
 <div id="resultOverlay" class="overlay" hidden
-  role="dialog" aria-modal="true"
+  role="dialog"
+  aria-modal="true"
   aria-labelledby="resultTitle">
 
   <div class="dialog">
     <h2 id="resultTitle">ゲーム終了</h2>
-    <p id="resultMessage"></p>
+    <p id="resultMessage" style="white-space:pre-wrap"></p>
 
     <div class="toolbar">
       <button id="resultClose" class="control">
@@ -579,7 +595,7 @@ META = {
     "log": ("log", "single")
 }
 
-# 説明書には枚数が記載されていないため仮設定。
+# 説明書に枚数の記載がないため仮設定。
 # 逆関数カードは含まない。
 COPIES = {
     "cos": 3,
@@ -625,6 +641,7 @@ def card_kind(card_id):
 
 
 def expr_text(value):
+    # 操作履歴用の文字表示。
     return str(value).replace("**", "^")
 
 
@@ -1038,10 +1055,6 @@ def reset_game():
 
 
 def browser_state():
-    """
-    表示する手札は現在のプレイヤーのものだけ。
-    画面上では交代画面を閉じるまで非表示にする。
-    """
     current = game["current"]
 
     return {
@@ -1051,10 +1064,12 @@ def browser_state():
         "turn": game["turn"],
         "over": game["over"],
         "result": game["result"],
+
         "handCounts": {
             "1": len(game["hands"][1]),
             "2": len(game["hands"][2])
         },
+
         "hand": [
             {
                 "id": card_id,
@@ -1063,16 +1078,19 @@ def browser_state():
             }
             for card_id in game["hands"][current]
         ] if not game["over"] else [],
+
+        # 基底をLaTeX形式で表示する。
         "fields": {
             "1": [
-                expr_text(value)
+                sp.latex(value)
                 for value in game["fields"][1]
             ],
             "2": [
-                expr_text(value)
+                sp.latex(value)
                 for value in game["fields"][2]
             ]
         },
+
         "history": game["history"][:60]
     }
 
@@ -1298,6 +1316,34 @@ def handle(raw):
 
   const $ = id => document.getElementById(id);
 
+  const cardMath = {
+    cos: "\\cos x",
+    sin: "\\sin x",
+    exp: "e^x",
+    x: "x",
+    x2: "x^2",
+    one: "1",
+    zero: "0",
+
+    nabla: "\\nabla",
+    triangle: "\\triangle",
+
+    derive: "\\dfrac{d}{dx}",
+    integrate: "\\int",
+
+    multiply: "\\times",
+    divide: "\\div",
+
+    limPlus: "\\lim\\limits_{x\\to+\\infty}",
+    limMinus: "\\lim\\limits_{x\\to-\\infty}",
+    lim0: "\\lim\\limits_{x\\to0}",
+    limsup: "\\limsup\\limits_{x\\to+\\infty}",
+    liminf: "\\liminf\\limits_{x\\to+\\infty}",
+
+    sqrt: "\\sqrt{\\phantom{x}}",
+    log: "\\log"
+  };
+
   let pyodide = null;
   let ready = false;
   let state = null;
@@ -1305,6 +1351,9 @@ def handle(raw):
   let extras = [];
   let revealed = false;
   let busy = false;
+
+  let mathReady = false;
+  let mathQueue = Promise.resolve();
 
   function setNotice(message) {
     $("notice").textContent = message;
@@ -1319,6 +1368,7 @@ def handle(raw):
 
   function createButton(className, text, action) {
     const button = create("button", className, text);
+
     button.type = "button";
     button.disabled =
       busy || !state || state.over || !revealed;
@@ -1327,7 +1377,13 @@ def handle(raw):
     return button;
   }
 
-  function createCard(top, middle, bottom, className, action) {
+  function createCard(
+    top,
+    formula,
+    bottom,
+    className,
+    action
+  ) {
     const button = createButton(
       "card " + className,
       "",
@@ -1336,11 +1392,42 @@ def handle(raw):
 
     button.append(
       create("span", "card-top", top),
-      create("span", "card-symbol", middle),
+      create(
+        "span",
+        "card-symbol",
+        "\$" + formula + "\$"
+      ),
       create("span", "card-bottom", bottom)
     );
 
     return button;
+  }
+
+  /*
+   * 描画したカードの数式をMathJaxで変換する。
+   * 連続操作時も変換を順番に行う。
+   */
+  function typesetCards() {
+    if (!mathReady) return;
+
+    const symbols = Array.from(
+      document.querySelectorAll(".card-symbol")
+    );
+
+    mathQueue = mathQueue
+      .catch(() => {})
+      .then(async () => {
+        const connected = symbols.filter(
+          symbol => symbol.isConnected
+        );
+
+        if (connected.length) {
+          await window.MathJax.typesetPromise(connected);
+        }
+      })
+      .catch(error => {
+        console.warn("数式表示エラー:", error);
+      });
   }
 
   function renderField(player) {
@@ -1386,11 +1473,11 @@ def handle(raw):
       );
     }
 
-    values.forEach((value, index) => {
+    values.forEach((formula, index) => {
       cards.appendChild(
         createCard(
           "基底",
-          value,
+          formula,
           "基底 " + (index + 1),
           "basis-card",
           () => play(player, index)
@@ -1435,7 +1522,7 @@ def handle(raw):
       hand.appendChild(
         createCard(
           item.kind === "function" ? "関数" : "演算子",
-          item.label,
+          cardMath[item.id] || item.label,
           "手札 " + (index + 1),
           styles,
           () => choose(index)
@@ -1466,22 +1553,24 @@ def handle(raw):
     renderHand();
     renderHistory();
 
-    if (!state) return;
+    if (state) {
+      $("counts").textContent =
+        "山札 " + state.deck + "枚 ／ " +
+        "捨て札 " + state.discard + "枚 ／ " +
+        "手札：プレイヤー１ " + state.handCounts["1"] +
+        "枚・プレイヤー２ " + state.handCounts["2"] +
+        "枚 ／ " +
+        (state.over
+          ? "ゲーム終了"
+          : "プレイヤー" + state.current + "の番");
 
-    $("counts").textContent =
-      "山札 " + state.deck + "枚 ／ " +
-      "捨て札 " + state.discard + "枚 ／ " +
-      "手札：プレイヤー１ " + state.handCounts["1"] +
-      "枚・プレイヤー２ " + state.handCounts["2"] +
-      "枚 ／ " +
-      (state.over
-        ? "ゲーム終了"
-        : "プレイヤー" + state.current + "の番");
+      $("restartButton").disabled = busy;
+      $("rulesButton").disabled = busy;
+      $("cancel1").disabled = busy;
+      $("cancel2").disabled = busy;
+    }
 
-    $("restartButton").disabled = busy;
-    $("rulesButton").disabled = busy;
-    $("cancel1").disabled = busy;
-    $("cancel2").disabled = busy;
+    typesetCards();
   }
 
   function choose(index) {
@@ -1650,6 +1739,7 @@ def handle(raw):
 
     busy = true;
     $("startButton").disabled = true;
+
     $("startMessage").textContent =
       "新しいゲームを準備しています…";
 
@@ -1672,7 +1762,9 @@ def handle(raw):
       $("rulesOverlay").hidden = true;
       $("historyPanel").hidden = true;
 
-      $("historyButton").textContent = "操作履歴を開く";
+      $("historyButton").textContent =
+        "操作履歴を開く";
+
       $("historyButton").setAttribute(
         "aria-expanded",
         "false"
@@ -1682,6 +1774,7 @@ def handle(raw):
 
     } catch (error) {
       $("startOverlay").hidden = false;
+
       $("startMessage").textContent =
         "開始できませんでした：" + error.message;
 
@@ -1698,7 +1791,9 @@ def handle(raw):
     if (
       state &&
       !state.over &&
-      !confirm("現在のゲームを終了して最初から始めますか？")
+      !confirm(
+        "現在のゲームを終了して最初から始めますか？"
+      )
     ) {
       return;
     }
@@ -1729,12 +1824,30 @@ def handle(raw):
     render();
   });
 
-  $("cancel1").addEventListener("click", clearSelection);
-  $("cancel2").addEventListener("click", clearSelection);
+  $("cancel1").addEventListener(
+    "click",
+    clearSelection
+  );
 
-  $("startButton").addEventListener("click", startGame);
-  $("restartButton").addEventListener("click", requestRestart);
-  $("resultRestart").addEventListener("click", startGame);
+  $("cancel2").addEventListener(
+    "click",
+    clearSelection
+  );
+
+  $("startButton").addEventListener(
+    "click",
+    startGame
+  );
+
+  $("restartButton").addEventListener(
+    "click",
+    requestRestart
+  );
+
+  $("resultRestart").addEventListener(
+    "click",
+    startGame
+  );
 
   $("resultClose").addEventListener("click", () => {
     $("resultOverlay").hidden = true;
@@ -1758,17 +1871,20 @@ def handle(raw):
     $("rulesOverlay").hidden = false;
   }
 
-  $("rulesButton").addEventListener("click", openRules);
-  $("startRulesButton").addEventListener("click", openRules);
+  $("rulesButton").addEventListener(
+    "click",
+    openRules
+  );
+
+  $("startRulesButton").addEventListener(
+    "click",
+    openRules
+  );
 
   $("closeRules").addEventListener("click", () => {
     $("rulesOverlay").hidden = true;
   });
 
-  /*
-   * 外部スクリプトが読み込めない場合も、
-   * 画面にエラーを表示できるよう動的に読み込む。
-   */
   function loadScript(url, timeoutMs = 30000) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
@@ -1776,16 +1892,18 @@ def handle(raw):
 
       const timer = setTimeout(() => {
         if (finished) return;
+
         finished = true;
         script.remove();
 
         reject(new Error(
-          "計算環境の読み込みがタイムアウトしました。"
+          "ファイルの読み込みがタイムアウトしました。"
         ));
       }, timeoutMs);
 
       script.onload = () => {
         if (finished) return;
+
         finished = true;
         clearTimeout(timer);
         resolve();
@@ -1793,11 +1911,12 @@ def handle(raw):
 
       script.onerror = () => {
         if (finished) return;
+
         finished = true;
         clearTimeout(timer);
 
         reject(new Error(
-          "計算環境のファイルを読み込めませんでした。"
+          "ファイルを読み込めませんでした。"
         ));
       };
 
@@ -1808,6 +1927,28 @@ def handle(raw):
 
   async function initialize() {
     try {
+      $("startMessage").textContent =
+        "数式表示を読み込んでいます…";
+
+      setNotice("数式表示を読み込んでいます…");
+
+      await loadScript(
+        "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
+      );
+
+      if (
+        !window.MathJax ||
+        !window.MathJax.startup ||
+        !window.MathJax.startup.promise
+      ) {
+        throw new Error(
+          "数式表示を開始できませんでした。"
+        );
+      }
+
+      await window.MathJax.startup.promise;
+      mathReady = true;
+
       $("startMessage").textContent =
         "計算環境を読み込んでいます…";
 
@@ -1862,6 +2003,7 @@ def handle(raw):
         "準備ができました。ゲームを始めてください。";
 
       setNotice("ゲームを始めてください。");
+      render();
 
     } catch (error) {
       ready = false;
