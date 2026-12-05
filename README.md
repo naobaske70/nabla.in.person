@@ -1,8 +1,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>ナブラ演算子ゲーム</title>
 
@@ -52,7 +51,6 @@ input:focus-visible {
   display: none !important;
 }
 
-/* ゲーム画面の幅 */
 main {
   width: 100%;
   max-width: 1000px;
@@ -60,7 +58,6 @@ main {
   padding: 8px;
 }
 
-/* ゲーム画面の上部余白を詰める */
 #game {
   padding-top: 2px;
 }
@@ -377,7 +374,7 @@ h2 {
 <script>
 window.MathJax = {
   tex: {
-    inlineMath: [["\$", "\$"]]
+    inlineMath: [["$", "$"]]
   },
   startup: {
     typeset: false
@@ -388,9 +385,9 @@ window.MathJax = {
 
 <body>
 
-<!-- ゲーム画面：上部タイトルなし -->
 <main id="game">
 
+  <!-- プレイヤー２の手札 -->
   <section id="handPanel2" class="panel rotated" hidden>
     <h2>プレイヤー２の手札</h2>
 
@@ -410,13 +407,16 @@ window.MathJax = {
     </div>
   </section>
 
+  <!-- プレイヤー２の場 -->
   <section id="field2" class="field player-two"></section>
 
+  <!-- 中央 -->
   <section class="panel center-panel">
-    <div id="notice"
-         class="notice"
-         role="status"
-         aria-live="polite">
+    <div
+      id="notice"
+      class="notice"
+      role="status"
+      aria-live="polite">
       起動しています…
     </div>
 
@@ -425,17 +425,19 @@ window.MathJax = {
         遊び方
       </button>
 
-      <button id="historyButton"
-              class="control"
-              type="button"
-              aria-expanded="false"
-              aria-controls="historyPanel">
+      <button
+        id="historyButton"
+        class="control"
+        type="button"
+        aria-expanded="false"
+        aria-controls="historyPanel">
         操作履歴を開く
       </button>
 
-      <button id="restartButton"
-              class="control danger"
-              type="button">
+      <button
+        id="restartButton"
+        class="control danger"
+        type="button">
         最初から
       </button>
     </div>
@@ -446,8 +448,10 @@ window.MathJax = {
     </div>
   </section>
 
+  <!-- プレイヤー１の場 -->
   <section id="field1" class="field"></section>
 
+  <!-- プレイヤー１の手札 -->
   <section id="handPanel1" class="panel" hidden>
     <h2>プレイヤー１の手札</h2>
 
@@ -470,11 +474,12 @@ window.MathJax = {
 </main>
 
 <!-- 起動画面 -->
-<div id="startOverlay"
-     class="overlay"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="startTitle">
+<div
+  id="startOverlay"
+  class="overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="startTitle">
 
   <div class="dialog">
     <h2 id="startTitle">∇ ナブラ演算子ゲーム</h2>
@@ -493,36 +498,40 @@ window.MathJax = {
       必要に応じて紙などで隠してください。
     </p>
 
-    <p id="startMessage"
-       class="dialog-message"
-       role="status">
+    <p
+      id="startMessage"
+      class="dialog-message"
+      role="status">
       準備しています…
     </p>
 
     <div class="toolbar">
-      <button id="startButton"
-              class="control"
-              type="button"
-              disabled>
+      <button
+        id="startButton"
+        class="control"
+        type="button"
+        disabled>
         コイントス
       </button>
 
-      <button id="startRulesButton"
-              class="control"
-              type="button">
+      <button
+        id="startRulesButton"
+        class="control"
+        type="button">
         遊び方
       </button>
     </div>
   </div>
 </div>
 
-<!-- コイントスと先手確認 -->
-<div id="coinOverlay"
-     class="overlay"
-     hidden
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="coinTitle">
+<!-- コイントス -->
+<div
+  id="coinOverlay"
+  class="overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="coinTitle"
+  hidden>
 
   <div class="dialog">
     <h2 id="coinTitle">先手を決めます</h2>
@@ -530,32 +539,37 @@ window.MathJax = {
     <p>表：プレイヤー１ ／ 裏：プレイヤー２</p>
 
     <div class="coin-area">
-      <div id="coin" class="coin" aria-hidden="true">？</div>
+      <div id="coin" class="coin" aria-hidden="true">
+        ？
+      </div>
     </div>
 
-    <p id="coinResult"
-       class="coin-result"
-       role="status"
-       aria-live="polite">
+    <p
+      id="coinResult"
+      class="coin-result"
+      role="status"
+      aria-live="polite">
       コイントス！
     </p>
 
-    <button id="gameStartButton"
-            class="control"
-            type="button"
-            hidden>
+    <button
+      id="gameStartButton"
+      class="control"
+      type="button"
+      hidden>
       スタート
     </button>
   </div>
 </div>
 
 <!-- 遊び方 -->
-<div id="rulesOverlay"
-     class="overlay"
-     hidden
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="rulesTitle">
+<div
+  id="rulesOverlay"
+  class="overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="rulesTitle"
+  hidden>
 
   <div class="dialog">
     <h2 id="rulesTitle">遊び方</h2>
@@ -566,12 +580,13 @@ window.MathJax = {
       </li>
 
       <li>
-        コイントスで先手を決め、スタートを押します。
+        コイントスで先手を決め、
+        スタートを押します。
       </li>
 
       <li>
         両方の手札は常時表示されます。
-        必要に応じて紙で隠してください。
+        必要に応じて紙などで隠してください。
       </li>
 
       <li>
@@ -616,9 +631,27 @@ window.MathJax = {
 
     <p>
       この試作版では、同次元は引き分けです。
-      未対応・確認できない操作は
+      未対応・確認できない操作は、
       カードを消費せずに拒否します。
+    </p>
+
+    <p>
+      計算はゲーム用に簡略化します。
+      場合分けでは代表的な式を選び、
+      平方根で生じた絶対値を省きます。
+      極限は簡略化後の式に対して計算します。
+    </p>
+
+    <p>
+      無限大の方向の定義域を確認できない場合や、
+      通常の極限が振動する場合は操作できません。
+      上極限・下極限は、結果を確認できれば
+      振動する式にも使用できます。
+    </p>
+
+    <p>
       カード枚数は仮設定です。
+      逆関数カードは未対応です。
     </p>
 
     <button id="closeRules" class="control" type="button">
@@ -628,18 +661,21 @@ window.MathJax = {
 </div>
 
 <!-- 結果 -->
-<div id="resultOverlay"
-     class="overlay"
-     hidden
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="resultTitle">
+<div
+  id="resultOverlay"
+  class="overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="resultTitle"
+  hidden>
 
   <div class="dialog">
     <h2 id="resultTitle">ゲーム終了</h2>
 
-    <p id="resultMessage"
-       style="white-space: pre-wrap;"></p>
+    <p
+      id="resultMessage"
+      style="white-space: pre-wrap;">
+    </p>
 
     <div class="toolbar">
       <button id="resultClose" class="control" type="button">
@@ -657,7 +693,6 @@ window.MathJax = {
 <script id="pythonSource" type="text/plain">
 import json
 import random
-import re
 import sympy as sp
 
 from sympy.calculus.util import continuous_domain
@@ -671,7 +706,7 @@ FUNCTIONS = {
     "x": x,
     "x2": x**2,
     "one": sp.Integer(1),
-    "zero": sp.Integer(0)
+    "zero": sp.Integer(0),
 }
 
 META = {
@@ -699,10 +734,11 @@ META = {
     "liminf": ("liminf x→+∞", "single"),
 
     "sqrt": ("√", "single"),
-    "log": ("log", "single")
+    "log": ("log", "single"),
 }
 
-# カード枚数は仮設定。逆関数カードは未対応。
+# 合計79枚の仮設定。
+# 逆関数カードは未対応。
 COPIES = {
     "cos": 3,
     "sin": 3,
@@ -715,19 +751,20 @@ COPIES = {
     "nabla": 2,
     "triangle": 2,
 
-    "derive": 8,
-    "integrate": 7,
-    "multiply": 7,
-    "divide": 7,
+    "derive": 11,
+    "integrate": 11,
 
-    "limPlus": 4,
-    "limMinus": 4,
-    "lim0": 5,
-    "limsup": 4,
-    "liminf": 4,
+    "multiply": 6,
+    "divide": 6,
+
+    "limPlus": 3,
+    "limMinus": 3,
+    "lim0": 4,
+    "limsup": 3,
+    "liminf": 3,
 
     "sqrt": 3,
-    "log": 3
+    "log": 3,
 }
 
 assert sum(COPIES.values()) == 79
@@ -741,32 +778,22 @@ class InvalidMove(Exception):
 
 def card_data(card_id):
     label, kind = META[card_id]
+
     return {
         "id": card_id,
         "label": label,
-        "kind": kind
+        "kind": kind,
     }
 
 
 def expr_text(value):
-    result = str(value).replace("**", "^")
-    return re.sub(
-        r"\b(sin|cos|log)$x$",
-        lambda match: match.group(1) + " x",
-        result
-    )
+    return str(value).replace("**", "^")
 
 
 def expr_latex(value):
-    result = sp.latex(
+    return sp.latex(
         sp.together(value),
         fold_func_brackets=True
-    )
-
-    return re.sub(
-        r"\\log\s*(?:\{\s*)?\\left$\s*x\s*\\right$(?:\s*\})?",
-        lambda match: r"\log x",
-        result
     )
 
 
@@ -780,11 +807,116 @@ def field_text(values):
     )
 
 
+def choose_piecewise_branch(piece):
+    """
+    場合分けの代表的な枝を選ぶ。
+
+    「等しくない」という一般条件があれば優先し、
+    なければ無条件の枝、さらにそれもなければ
+    先頭の枝を選ぶ。
+
+    この処理はゲーム用の近似であり、
+    元の式と全範囲で同値になる保証はない。
+    """
+    fallback = None
+
+    for expression, condition in piece.args:
+        if condition is sp.S.true:
+            fallback = expression
+            continue
+
+        if isinstance(condition, sp.Unequality):
+            return expression
+
+    if fallback is not None:
+        return fallback
+
+    return piece.args[0][0]
+
+
+def simplify_piecewise(value):
+    """
+    Piecewiseを代表的な式に置き換える。
+    """
+    result = value
+
+    for _ in range(12):
+        if not result.has(sp.Piecewise):
+            return result
+
+        result = result.replace(
+            lambda item: isinstance(item, sp.Piecewise),
+            choose_piecewise_branch
+        )
+
+    if result.has(sp.Piecewise):
+        raise InvalidMove(
+            "場合分けを簡略化できませんでした。"
+        )
+
+    return result
+
+
+def simplify_game(value):
+    """
+    ゲーム用の簡略化。
+    """
+    value = simplify_piecewise(value)
+    value = sp.simplify(value)
+    value = simplify_piecewise(value)
+
+    return value
+
+
+def simplify_integral(value):
+    """
+    積分結果をゲーム用に簡略化する。
+
+    例：
+      log(Abs(x)) → log(x)
+
+    負の範囲で元の積分結果と同値とは限らない。
+    以降の定義域・極限は簡略化後の式で判定する。
+    """
+    value = simplify_piecewise(value)
+
+    value = value.replace(
+        lambda item: (
+            item.func == sp.log
+            and len(item.args) == 1
+            and item.args[0].func == sp.Abs
+        ),
+        lambda item: sp.log(item.args[0].args[0])
+    )
+
+    return simplify_game(value)
+
+
+def simplify_square_root(value):
+    """
+    平方根の結果に現れた絶対値を外す。
+
+    例：
+      sqrt(x**2) → x
+
+    これはゲーム用の簡略化。
+    """
+    value = value.replace(
+        lambda item: item.func == sp.Abs,
+        lambda item: item.args[0]
+    )
+
+    return simplify_game(value)
+
+
 def clean_field(values):
+    """
+    0と、別の基底の定数倍と確認できる式を除く。
+    """
     result = []
 
     for value in values:
-        current = sp.simplify(value)
+        current = simplify_game(value)
 
         if current == 0:
             continue
@@ -817,21 +949,42 @@ def clean_field(values):
 
 
 def check_real(value):
-    value = sp.simplify(value)
+    """
+    簡略化後の式を実数として扱えるか確認する。
 
-    if value.has(sp.nan, sp.zoo) or value.is_real is False:
-        raise InvalidMove("実数の式として扱えません。")
+    定義域を確認できない場合は操作を拒否する。
+    """
+    value = simplify_game(value)
+
+    if value.has(sp.nan, sp.zoo):
+        raise InvalidMove(
+            "実数の式として扱えません。"
+        )
+
+    if value.is_real is False:
+        raise InvalidMove(
+            "実数の範囲で定義できません。"
+        )
 
     if not value.free_symbols:
         if value.is_real is not True:
-            raise InvalidMove("実数の値と確認できません。")
+            raise InvalidMove(
+                "実数の値と確認できません。"
+            )
+
         return value
 
     try:
-        domain = continuous_domain(value, x, sp.S.Reals)
+        domain = continuous_domain(
+            value,
+            x,
+            sp.S.Reals
+        )
 
         if domain == sp.S.EmptySet:
-            raise InvalidMove("実数の定義域がありません。")
+            raise InvalidMove(
+                "実数の定義域がありません。"
+            )
 
     except InvalidMove:
         raise
@@ -844,20 +997,75 @@ def check_real(value):
     return value
 
 
+def check_infinite_direction(expr, direction):
+    """
+    無限大の方向に十分進んだ区間で、
+    式が実数として連続に定義されるか確認する。
+
+    確認できない式は安全側に倒して拒否する。
+    """
+    try:
+        domain = continuous_domain(
+            expr,
+            x,
+            sp.S.Reals
+        )
+
+    except Exception:
+        raise InvalidMove(
+            "極限方向の定義域を確認できませんでした。"
+        )
+
+    for boundary in (1, 10, 100, 1000, 10000):
+        if direction == "minus":
+            interval = sp.Interval.open(
+                -sp.oo,
+                -boundary
+            )
+        else:
+            interval = sp.Interval.open(
+                boundary,
+                sp.oo
+            )
+
+        try:
+            if interval.is_subset(domain) is True:
+                return
+        except Exception:
+            pass
+
+    if direction == "minus":
+        raise InvalidMove(
+            "負の無限大へ向かう範囲で、"
+            "実数として定義されることを確認できません。"
+        )
+
+    raise InvalidMove(
+        "正の無限大へ向かう範囲で、"
+        "実数として定義されることを確認できません。"
+    )
+
+
 def finite_limit(value):
-    if (
-        isinstance(value, sp.Limit)
-        or value.has(sp.Limit, sp.nan, sp.zoo)
-    ):
-        raise InvalidMove("極限を確定できませんでした。")
-
-    if value in (sp.oo, -sp.oo):
-        return None
-
+    """
+    有限値ならその値を返す。
+    ±∞なら発散としてNoneを返す。
+    """
     if isinstance(value, sp.AccumBounds):
         raise InvalidMove(
             "振動する通常の極限は取れません。"
         )
+
+    if (
+        isinstance(value, sp.Limit)
+        or value.has(sp.Limit, sp.nan, sp.zoo)
+    ):
+        raise InvalidMove(
+            "極限を確定できませんでした。"
+        )
+
+    if value in (sp.oo, -sp.oo):
+        return None
 
     if (
         value.is_real is not True
@@ -867,37 +1075,87 @@ def finite_limit(value):
             "有限の実数値と確認できません。"
         )
 
-    return sp.simplify(value)
+    return simplify_game(value)
 
 
 def take_limit(expr, card_id):
+    """
+    現在の場にある簡略化後の式に対し、
+    極限を取る。
+    """
+    expr = simplify_game(expr)
+
     try:
         if card_id == "lim0":
-            domain = continuous_domain(expr, x, sp.S.Reals)
+            domain = continuous_domain(
+                expr,
+                x,
+                sp.S.Reals
+            )
 
             if domain.contains(0) is not sp.S.true:
                 raise InvalidMove(
                     "x=0が定義域に含まれません。"
                 )
 
-            left = sp.limit(expr, x, 0, dir="-")
-            right = sp.limit(expr, x, 0, dir="+")
+            left = sp.limit(
+                expr,
+                x,
+                0,
+                dir="-"
+            )
 
-            if left != right and sp.simplify(left - right) != 0:
-                raise InvalidMove(
-                    "左右の極限が一致しません。"
-                )
+            right = sp.limit(
+                expr,
+                x,
+                0,
+                dir="+"
+            )
+
+            if left != right:
+                try:
+                    same = sp.simplify(left - right) == 0
+                except Exception:
+                    same = False
+
+                if not same:
+                    raise InvalidMove(
+                        "左右の極限が一致しません。"
+                    )
 
             return finite_limit(right)
 
-        point = -sp.oo if card_id == "limMinus" else sp.oo
-        value = sp.limit(expr, x, point)
+        if card_id == "limMinus":
+            check_infinite_direction(
+                expr,
+                "minus"
+            )
 
-        if (
-            card_id in ("limsup", "liminf")
-            and isinstance(value, sp.AccumBounds)
-        ):
-            value = value.max if card_id == "limsup" else value.min
+            value = sp.limit(
+                expr,
+                x,
+                -sp.oo
+            )
+
+        else:
+            check_infinite_direction(
+                expr,
+                "plus"
+            )
+
+            value = sp.limit(
+                expr,
+                x,
+                sp.oo
+            )
+
+        if card_id in ("limsup", "liminf"):
+            if isinstance(value, sp.AccumBounds):
+                value = (
+                    value.max
+                    if card_id == "limsup"
+                    else value.min
+                )
 
         return finite_limit(value)
 
@@ -913,6 +1171,7 @@ def take_limit(expr, card_id):
 def transform(card_id, before, index, extras, reverse):
     category = META[card_id][1]
 
+    # 関数追加・場全体への微分
     if category in ("function", "global"):
         if index is not None:
             raise InvalidMove(
@@ -920,34 +1179,44 @@ def transform(card_id, before, index, extras, reverse):
             )
 
         if extras:
-            raise InvalidMove("追加カードは使えません。")
+            raise InvalidMove(
+                "追加カードは使えません。"
+            )
 
         if category == "function":
             return (
-                clean_field(before + [FUNCTIONS[card_id]]),
+                clean_field(
+                    before + [FUNCTIONS[card_id]]
+                ),
                 META[card_id][0] + "を基底として追加"
             )
 
         order = 2 if card_id == "triangle" else 1
 
+        changed_values = [
+            check_real(sp.diff(value, x, order))
+            for value in before
+        ]
+
         return (
-            clean_field([
-                sp.diff(value, x, order)
-                for value in before
-            ]),
+            clean_field(changed_values),
             f"場の全基底を{order}回微分"
         )
 
+    # 以降は基底１つを指定
     if (
         not isinstance(index, int)
         or isinstance(index, bool)
         or index < 0
         or index >= len(before)
     ):
-        raise InvalidMove("対象の基底を押してください。")
+        raise InvalidMove(
+            "対象の基底を押してください。"
+        )
 
     original = before[index]
 
+    # 微分・積分
     if category == "repeat":
         if any(extra != card_id for extra in extras):
             raise InvalidMove(
@@ -959,6 +1228,8 @@ def transform(card_id, before, index, extras, reverse):
         for _ in range(1 + len(extras)):
             if card_id == "derive":
                 changed = sp.diff(changed, x)
+                changed = simplify_game(changed)
+
             else:
                 # 積分定数は0とする。
                 changed = sp.integrate(changed, x)
@@ -968,13 +1239,19 @@ def transform(card_id, before, index, extras, reverse):
                         "積分結果を確定できませんでした。"
                     )
 
+                changed = simplify_integral(changed)
+
+    # 掛け算・割り算
     elif category == "combine":
         if not extras:
             raise InvalidMove(
                 "関数カードも選んでください。"
             )
 
-        if any(META[extra][1] != "function" for extra in extras):
+        if any(
+            META[extra][1] != "function"
+            for extra in extras
+        ):
             raise InvalidMove(
                 "関数カードだけ組み合わせられます。"
             )
@@ -986,6 +1263,7 @@ def transform(card_id, before, index, extras, reverse):
 
         if card_id == "multiply":
             changed = original * product
+
         else:
             numerator, divisor = (
                 (product, original)
@@ -998,9 +1276,12 @@ def transform(card_id, before, index, extras, reverse):
                     "恒等的に0の式では割れません。"
                 )
 
-            # この版では約分後の式で定義域を判定する。
-            changed = sp.cancel(numerator / divisor)
+            # 約分後の式で定義域を判定する。
+            changed = sp.cancel(
+                numerator / divisor
+            )
 
+    # その他の演算
     else:
         if extras:
             raise InvalidMove(
@@ -1008,25 +1289,33 @@ def transform(card_id, before, index, extras, reverse):
             )
 
         if card_id.startswith("lim"):
-            changed = take_limit(original, card_id)
+            changed = take_limit(
+                original,
+                card_id
+            )
 
             if changed is None:
                 return (
                     clean_field(
-                        before[:index] + before[index + 1:]
+                        before[:index]
+                        + before[index + 1:]
                     ),
                     expr_text(original)
                     + "の極限が発散 → 基底を消去"
                 )
 
         elif card_id == "sqrt":
-            changed = sp.sqrt(original)
+            changed = simplify_square_root(
+                sp.sqrt(original)
+            )
 
         elif card_id == "log":
             changed = sp.log(original)
 
         else:
-            raise InvalidMove("未対応のカードです。")
+            raise InvalidMove(
+                "未対応のカードです。"
+            )
 
     changed = check_real(changed)
 
@@ -1034,10 +1323,15 @@ def transform(card_id, before, index, extras, reverse):
     after[index] = changed
     after = clean_field(after)
 
-    detail = expr_text(original) + " → " + expr_text(changed)
+    detail = (
+        expr_text(original)
+        + " → "
+        + expr_text(changed)
+    )
 
     if changed == 0:
         detail += "（0になったため消去）"
+
     elif len(after) < len(before):
         detail += "（定数倍の基底を消去）"
 
@@ -1062,7 +1356,9 @@ def reset_game(first_player):
         or isinstance(first_player, bool)
         or first_player not in (1, 2)
     ):
-        raise InvalidMove("先手を決められませんでした。")
+        raise InvalidMove(
+            "先手を決められませんでした。"
+        )
 
     deck = [
         card_id
@@ -1075,19 +1371,22 @@ def reset_game(first_player):
     game = {
         "deck": deck,
         "discard": [],
+
         "hands": {
             1: [],
-            2: []
+            2: [],
         },
+
         "fields": {
             1: [sp.Integer(1), x, x**2],
-            2: [sp.Integer(1), x, x**2]
+            2: [sp.Integer(1), x, x**2],
         },
+
         "current": first_player,
         "turn": 1,
         "over": False,
         "result": "",
-        "history": []
+        "history": [],
     }
 
     draw(1, 7)
@@ -1095,12 +1394,13 @@ def reset_game(first_player):
 
 
 def browser_state():
-    # ゲーム終了後も手札と場を返す。
     return {
         "current": game["current"],
         "turn": game["turn"],
         "over": game["over"],
         "result": game["result"],
+        "deck": len(game["deck"]),
+        "discard": len(game["discard"]),
 
         "hands": {
             str(player): [
@@ -1118,7 +1418,7 @@ def browser_state():
             for player in (1, 2)
         },
 
-        "history": game["history"][:60]
+        "history": game["history"][:60],
     }
 
 
@@ -1161,10 +1461,10 @@ def check_end():
             outcome = "引き分けです。"
 
         game["result"] = (
-            f"山札がなくなりました。\n"
-            f"プレイヤー１：{d1}次元\n"
-            f"プレイヤー２：{d2}次元\n"
-            f"{outcome}"
+            "山札がなくなりました。\n"
+            + f"プレイヤー１：{d1}次元\n"
+            + f"プレイヤー２：{d2}次元\n"
+            + outcome
         )
 
     return game["over"]
@@ -1172,17 +1472,26 @@ def check_end():
 
 def play(request):
     if game is None or game["over"]:
-        raise InvalidMove("ゲームは終了しています。")
+        raise InvalidMove(
+            "ゲームは終了しています。"
+        )
 
     player = game["current"]
+
     side = request.get("side")
     index = request.get("index")
     selected = request.get("selected")
     extras = request.get("extras", [])
     reverse = request.get("reverse") is True
 
-    if side not in (1, 2):
-        raise InvalidMove("対象の場を選んでください。")
+    if (
+        not isinstance(side, int)
+        or isinstance(side, bool)
+        or side not in (1, 2)
+    ):
+        raise InvalidMove(
+            "対象の場を選んでください。"
+        )
 
     hand = game["hands"][player]
 
@@ -1192,7 +1501,9 @@ def play(request):
         or selected < 0
         or selected >= len(hand)
     ):
-        raise InvalidMove("先に手札を選んでください。")
+        raise InvalidMove(
+            "先に手札を選んでください。"
+        )
 
     if not isinstance(extras, list) or any(
         not isinstance(i, int)
@@ -1205,13 +1516,19 @@ def play(request):
             "追加カードの指定が不正です。"
         )
 
-    if len(extras) != len(set(extras)) or selected in extras:
-        raise InvalidMove("カードの選択が重複しています。")
+    if (
+        len(extras) != len(set(extras))
+        or selected in extras
+    ):
+        raise InvalidMove(
+            "カードの選択が重複しています。"
+        )
 
     indices = [selected] + extras
     cards = [hand[i] for i in indices]
     before = list(game["fields"][side])
 
+    # 計算が成功するまで、場や手札は変更しない。
     after, detail = transform(
         cards[0],
         before,
@@ -1248,13 +1565,17 @@ def play(request):
     game["fields"][side] = after
 
     for i in sorted(indices, reverse=True):
-        game["discard"].append(hand.pop(i))
+        game["discard"].append(
+            hand.pop(i)
+        )
 
     draw(player, len(indices))
     game["history"].insert(0, entry)
 
     if not check_end():
-        game["current"] = 2 if player == 1 else 1
+        game["current"] = (
+            2 if player == 1 else 1
+        )
         game["turn"] += 1
 
 
@@ -1264,13 +1585,17 @@ def handle(raw):
         action = request.get("action")
 
         if action == "reset":
-            reset_game(request.get("first_player"))
+            reset_game(
+                request.get("first_player")
+            )
 
         elif action == "play":
             play(request)
 
         else:
-            raise InvalidMove("不明な操作です。")
+            raise InvalidMove(
+                "不明な操作です。"
+            )
 
         return json.dumps(
             {"state": browser_state()},
@@ -1342,8 +1667,8 @@ def handle(raw):
   let fitScheduled = false;
 
   /*
-   * 画面幅に合わせ、高さが足りない場合は縮小。
-   * それでも収まらなければ縦スクロールできます。
+   * 画面の高さに合わせて縮小する。
+   * 収まらない場合は縦スクロールできる。
    */
   function fitScreen() {
     const game = $("game");
@@ -1447,7 +1772,7 @@ def handle(raw):
       create(
         "span",
         "card-symbol",
-        "\$" + formula + "\$"
+        "$" + formula + "$"
       ),
 
       create("span", "card-label", bottom)
@@ -1474,7 +1799,9 @@ def handle(raw):
         );
 
         if (connected.length) {
-          await window.MathJax.typesetPromise(connected);
+          await window.MathJax.typesetPromise(
+            connected
+          );
         }
 
         scheduleFit();
@@ -1557,7 +1884,7 @@ def handle(raw):
     for (const player of [1, 2]) {
       const panel = $("handPanel" + player);
       const hand = $("hand" + player);
-      const status = $("handStatus" + player);
+      const handStatus = $("handStatus" + player);
       const options = $("handOptions" + player);
 
       hand.replaceChildren();
@@ -1573,13 +1900,16 @@ def handle(raw):
         !state.over &&
         player === state.current;
 
-      status.textContent = state.over
+      handStatus.textContent = state.over
         ? "ゲーム終了"
         : current
           ? "あなたの番です"
           : "相手の番です";
 
-      options.classList.toggle("inactive", !current);
+      options.classList.toggle(
+        "inactive",
+        !current
+      );
 
       const cards = state.hands[String(player)];
 
@@ -1785,7 +2115,8 @@ def handle(raw):
       await copy.animate(
         [
           {
-            transform: `translate(0, 0) ${rotation} scale(1)`,
+            transform:
+              `translate(0, 0) ${rotation} scale(1)`,
             opacity: 1
           },
           {
@@ -1801,7 +2132,10 @@ def handle(raw):
       ).finished;
 
     } catch (error) {
-      console.warn("カードのアニメーション:", error);
+      console.warn(
+        "カードのアニメーション:",
+        error
+      );
 
     } finally {
       copy.remove();
@@ -1855,7 +2189,11 @@ def handle(raw):
         return;
       }
 
-      await animateCard(source, target, player);
+      await animateCard(
+        source,
+        target,
+        player
+      );
 
       state = answer.state;
       selected = null;
@@ -1868,6 +2206,7 @@ def handle(raw):
         setNotice(state.result);
         $("resultMessage").textContent = state.result;
         $("resultOverlay").hidden = false;
+
       } else {
         setNotice(turnMessage());
       }
@@ -1896,7 +2235,9 @@ def handle(raw):
       typeof window.crypto.getRandomValues === "function"
     ) {
       const value = new Uint32Array(1);
+
       window.crypto.getRandomValues(value);
+
       return (value[0] & 1) === 0 ? 1 : 2;
     }
 
@@ -1931,19 +2272,25 @@ def handle(raw):
           "(prefers-reduced-motion: reduce)"
         ).matches;
 
-      if (!reducedMotion && typeof coin.animate === "function") {
+      if (
+        !reducedMotion &&
+        typeof coin.animate === "function"
+      ) {
         try {
           await coin.animate(
             [
               {
-                transform: "translateY(0) rotateY(0deg)"
+                transform:
+                  "translateY(0) rotateY(0deg)"
               },
               {
-                transform: "translateY(-45px) rotateY(900deg)",
+                transform:
+                  "translateY(-45px) rotateY(900deg)",
                 offset: 0.5
               },
               {
-                transform: "translateY(0) rotateY(1800deg)"
+                transform:
+                  "translateY(0) rotateY(1800deg)"
               }
             ],
             {
@@ -1953,15 +2300,21 @@ def handle(raw):
           ).finished;
 
         } catch (error) {
-          console.warn("コインのアニメーション:", error);
+          console.warn(
+            "コインのアニメーション:",
+            error
+          );
         }
+
       } else {
         await wait(300);
       }
 
       pendingFirstPlayer = firstPlayer;
 
-      coin.textContent = firstPlayer === 1 ? "表" : "裏";
+      coin.textContent = (
+        firstPlayer === 1 ? "表" : "裏"
+      );
 
       $("coinResult").textContent =
         `プレイヤー${firstPlayer}が先手です。`;
@@ -1977,7 +2330,11 @@ def handle(raw):
   }
 
   function startGame() {
-    if (!ready || busy || pendingFirstPlayer === null) {
+    if (
+      !ready ||
+      busy ||
+      pendingFirstPlayer === null
+    ) {
       return;
     }
 
@@ -2009,7 +2366,9 @@ def handle(raw):
       $("resultOverlay").hidden = true;
       $("historyPanel").hidden = true;
 
-      $("historyButton").textContent = "操作履歴を開く";
+      $("historyButton").textContent =
+        "操作履歴を開く";
+
       $("historyButton").setAttribute(
         "aria-expanded",
         "false"
@@ -2025,7 +2384,8 @@ def handle(raw):
       $("startOverlay").hidden = false;
 
       $("startMessage").textContent =
-        "開始できませんでした：" + error.message;
+        "開始できませんでした：" +
+        error.message;
 
     } finally {
       busy = false;
@@ -2154,7 +2514,9 @@ def handle(raw):
         script.remove();
 
         reject(
-          new Error("読み込みがタイムアウトしました。")
+          new Error(
+            "読み込みがタイムアウトしました。"
+          )
         );
       }, timeoutMs);
 
@@ -2177,7 +2539,9 @@ def handle(raw):
         clearTimeout(timer);
 
         reject(
-          new Error("ファイルを読み込めませんでした。")
+          new Error(
+            "ファイルを読み込めませんでした。"
+          )
         );
       };
 
@@ -2227,11 +2591,13 @@ def handle(raw):
 
       try {
         await pyodide.loadPackage("sympy");
+
       } catch (_) {
         await pyodide.loadPackage("micropip");
 
         await pyodide.runPythonAsync(
-          "import micropip; await micropip.install('sympy')"
+          "import micropip; " +
+          "await micropip.install('sympy')"
         );
       }
 
